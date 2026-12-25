@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   getArticleById,
@@ -297,7 +297,35 @@ const copy = {
 };
 
 function MsIcon({ name, className = '' }) {
-  return <span className={`material-symbols-outlined ${className}`} aria-hidden="true">{name}</span>;
+  const svgProps = {
+    className: `material-symbols-outlined ${className}`,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.8,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    focusable: 'false',
+    'aria-hidden': true,
+  };
+
+  // Header icons are inline SVGs so they do not flash font ligature names while
+  // the remotely hosted Material Symbols font is still loading.
+  switch (name) {
+    case 'home': return <svg {...svgProps}><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>;
+    case 'info': return <svg {...svgProps}><circle cx="12" cy="12" r="9" /><path d="M12 11v5m0-8h.01" /></svg>;
+    case 'history_edu': return <svg {...svgProps}><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21zM4 5.5v13M8 7h8m-8 4h5" /><path d="m14 15 4-4 2 2-4 4-3 1z" /></svg>;
+    case 'auto_stories': return <svg {...svgProps}><path d="M12 6.5C9.5 4.5 6.5 4 3 5v14c3.5-1 6.5-.5 9 1.5m0-14C14.5 4.5 17.5 4 21 5v14c-3.5-1-6.5-.5-9 1.5zm0 0v14" /></svg>;
+    case 'account_tree': return <svg {...svgProps}><circle cx="12" cy="5" r="2.5" /><circle cx="6" cy="19" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="M12 7.5v4m-6 5v-2a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v2" /></svg>;
+    case 'format_quote': return <svg {...svgProps}><path d="M10 11H5V7h6v6a5 5 0 0 1-5 5m13-7h-5V7h6v6a5 5 0 0 1-5 5" /></svg>;
+    case 'play_circle': return <svg {...svgProps}><circle cx="12" cy="12" r="9" /><path d="m10 8 6 4-6 4z" /></svg>;
+    case 'record_voice_over': return <svg {...svgProps}><circle cx="9" cy="8" r="3" /><path d="M3 19v-1a6 6 0 0 1 12 0v1zm13-9a3 3 0 0 0 0-5m2 8a6 6 0 0 0 0-11" /></svg>;
+    case 'workspace_premium': return <svg {...svgProps}><circle cx="12" cy="10" r="6" /><path d="m9 15-1 6 4-2 4 2-1-6m-3-8 1 2 2 .3-1.5 1.5.4 2.2-1.9-1-1.9 1 .4-2.2L9 9.3l2-.3z" /></svg>;
+    case 'search': return <svg {...svgProps}><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>;
+    case 'close': return <svg {...svgProps}><path d="m6 6 12 12M18 6 6 18" /></svg>;
+    case 'more_horiz': return <svg {...svgProps}><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></svg>;
+    default: return <span className={`material-symbols-outlined ${className}`} aria-hidden="true">{name}</span>;
+  }
 }
 
 function searchRecordHref(record, query) {
@@ -3890,7 +3918,7 @@ function Shell() {
     document.title = `${t.title} · ${currentPage?.[lang] || t.title}`;
   }, [lang, currentPage, t, theme]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [location.pathname, location.hash]);
 
