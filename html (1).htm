@@ -1,0 +1,812 @@
+<!DOCTYPE html><html lang="ar" dir="rtl" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>راشد الغنوشي — الموقع الرسمي والأرشيف الفكري</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'abyss': '#06131A',
+            'midnight': '#091B24',
+            'midnight-glow': '#163B4B',
+            'midnight-card': '#0F2733',
+            'midnight-border': '#1E4152',
+            'mist': '#C8DCE4',
+            'mist-glow': '#A8C6D4',
+            'mist-light': '#EBF3F6',
+            'ice': '#88B7CA',
+            'ice-soft': '#D8EAF1',
+            'gold': '#D1AE6C',
+            'gold-dark': '#7C5E28',
+            'surface': '#F7FAFB',
+            'surface-card': '#FFFFFF',
+            'ink': '#0B1921',
+            'ink-muted': '#495D68',
+            'rule': '#D6E2E8',
+          },
+          fontFamily: {
+            'display': ['"Cairo"', 'sans-serif'],
+            'quote': ['"Amiri"', 'serif'],
+            'body': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+          },
+          fontSize: {
+            'monument': ['60px', { lineHeight: '72px', letterSpacing: '-0.5px', fontWeight: '800' }],
+            'monument-mobile': ['34px', { lineHeight: '44px', fontWeight: '800' }],
+            'chapter': ['38px', { lineHeight: '48px', fontWeight: '800' }],
+            'chapter-mobile': ['26px', { lineHeight: '36px', fontWeight: '800' }],
+            'pullquote': ['30px', { lineHeight: '52px', fontWeight: '400' }],
+            'pullquote-sm': ['22px', { lineHeight: '38px', fontWeight: '400' }],
+          },
+          spacing: {
+            'xs': '4px',
+            'sm': '8px',
+            'md': '16px',
+            'lg': '24px',
+            'xl': '32px',
+            '2xl': '48px',
+            'section': '72px',
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-midnight text-mist-light font-body antialiased selection:bg-ice selection:text-abyss">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- SLEEK MIDNIGHT NAVIGATION BAR (ahmadalsayed.net inspired) -->
+    <header class="sticky top-0 z-40 bg-midnight/95 backdrop-blur-md border-b border-midnight-border/70">
+      <div class="max-w-7xl mx-auto px-lg lg:px-xl h-16 flex items-center justify-between gap-lg">
+        <!-- Brand Mark -->
+        <a href="#hero" class="flex items-center gap-sm shrink-0">
+          <div class="flex flex-col leading-none">
+            <span class="font-display font-black text-xl text-white tracking-tight">راشد الغنوشي</span>
+            <span class="text-[11px] font-medium text-ice">الحامة • تونس • 1941</span>
+          </div>
+        </a>
+
+        <!-- Center Navigation Links -->
+        <nav aria-label="التنقل الرئيسي" class="hidden xl:flex items-center gap-lg text-sm font-medium">
+          <a href="#hero" class="text-white font-bold border-b-2 border-ice py-sm">الرئيسية</a>
+          <a href="#intellectual-project" class="text-mist hover:text-white py-sm transition-colors">المشروع الفكري</a>
+          <a href="#writings" class="text-mist hover:text-white py-sm transition-colors">الإنتاج الكتابي</a>
+          <a href="#timeline" class="text-mist hover:text-white py-sm transition-colors">الخط الزمني</a>
+          <a href="#video-biography" class="text-mist hover:text-white py-sm transition-colors">سيرته بلسانه</a>
+          <a href="#testimonials" class="text-mist hover:text-white py-sm transition-colors">قالوا عنه</a>
+          <a href="#gallery" class="text-mist hover:text-white py-sm transition-colors">صور من المسيرة</a>
+        </nav>
+
+        <!-- Action Icons -->
+        <div class="flex items-center gap-sm shrink-0">
+          <button id="search-toggle-btn" type="button" aria-label="بحث في الأرشيف" class="w-9 h-9 rounded-full border border-midnight-border bg-midnight-card/80 text-mist-light flex items-center justify-center hover:border-ice hover:text-white transition-colors">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">search</span>
+          </button>
+          <a href="#writings" class="hidden sm:inline-flex items-center gap-xs rounded-full bg-ice/15 border border-ice/40 text-mist-light hover:bg-ice hover:text-abyss px-md py-xs text-xs font-bold transition-colors">
+            <span class="material-symbols-outlined text-sm" aria-hidden="true">menu_book</span>
+            <span>الأرشيف (144)</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Search Drawer -->
+      <div id="search-drawer" hidden class="border-t border-midnight-border bg-abyss">
+        <div class="max-w-7xl mx-auto px-lg lg:px-xl py-md flex items-center gap-md">
+          <span class="material-symbols-outlined text-ice" aria-hidden="true">search</span>
+          <input type="search" placeholder="ابحث في المؤلفات، المحاور الثمانية، أو المحطات التاريخية..." class="w-full bg-transparent border-none focus:ring-0 text-sm text-white placeholder:text-mist/60">
+          <button id="search-close-btn" type="button" class="text-xs font-bold text-ice px-md py-xs rounded-full border border-midnight-border hover:border-ice">إغلاق</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+
+      <!-- 1. ATMOSPHERIC HERO + PILLAR MARQUEE + MISSION BAND -->
+      <section id="hero" class="relative overflow-hidden bg-gradient-to-b from-abyss via-midnight to-midnight-glow">
+        <!-- Subtle Radial Glow -->
+        <div class="max-w-7xl mx-auto px-lg lg:px-xl pt-xl lg:pt-2xl">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-center">
+            <!-- Right Column: Identity & Calligraphic Presence -->
+            <div class="lg:col-span-7 flex flex-col gap-lg pb-lg lg:pb-2xl">
+              <div class="inline-flex items-center gap-sm self-start rounded-full bg-midnight-card/90 border border-midnight-border px-md py-xs">
+                <span class="w-2 h-2 rounded-full bg-gold" aria-hidden="true"></span>
+                <span class="text-xs font-bold text-ice-soft">رائد الفكر الإسلامي الديمقراطي</span>
+              </div>
+
+              <h1 class="font-display text-monument-mobile lg:text-monument text-white text-balance">
+                الشيخ راشد الغنوشي
+              </h1>
+
+              <p class="text-base lg:text-lg leading-relaxed text-mist max-w-2xl text-pretty">
+                من أبرز المفكرين الإسلاميين في العصر الحديث؛ جمع بين بناء الفكرة واختبارها في الواقع، وترك مشروعاً فكرياً وتجربةً سياسيةً تستحقان القراءة والتأمل.
+              </p>
+
+              <div class="flex flex-wrap items-center gap-md pt-xs">
+                <a href="#intellectual-project" class="inline-flex items-center gap-sm rounded-full bg-white text-abyss hover:bg-mist-light px-xl py-md text-sm font-bold shadow-lg transition-colors">
+                  <span>استكشاف المشروع الإصلاحي</span>
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_back</span>
+                </a>
+                <a href="#timeline" class="inline-flex items-center gap-sm rounded-full border border-ice/40 bg-midnight-card/60 text-white hover:border-white px-xl py-md text-sm font-bold transition-colors">
+                  <span>استكشاف مسيرة الشيخ</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Left Column: Atmospheric Portrait with Mist Fade -->
+            <div class="lg:col-span-5 flex justify-center lg:justify-end">
+              <div class="relative w-full max-w-md rounded-t-3xl overflow-hidden border border-ice/25 bg-abyss shadow-2xl">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBVX9kWQp1D9J3JPSIrVNTkvG0VJ3VzmEci1i_FaTXYm9lNqo5uF0TslHscSzvZ4TeKNjsyfY870WYDblbEfr9WjO8HuuQnqlu-TSdqXeFbCjticohwZRV5fBwXtNVMv9e1JW3pKL20sfa9CqsdQKpdyjC7Z-lPJjLZTHvVUJFFMmFcuNMCuckZrQv02Vhiha9A1FO-54aQPUCXLb9a8gJrh3uDR6PkzrdpErGOBAgg3x2vJbQy" alt="صورة شخصية للمفكر التونسي راشد الغنوشي" class="w-full h-[380px] lg:h-[440px] object-cover object-top">
+                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-abyss via-abyss/85 to-transparent p-lg flex flex-col gap-xs">
+                  <span class="font-quote text-lg text-white">«الديمقراطية ليست خصماً للإسلام، بل آلية لإقامة العدل والشورى»</span>
+                  <span class="text-xs font-semibold text-gold tabular-nums">رئيس البرلمان التونسي (2019–2021)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Horizontal Pillar Ribbon (Inspired by ahmadalsayed.net Calligraphy Strip) -->
+        <div class="bg-mist-light/95 text-ink border-y border-white/40 py-md">
+          <div class="max-w-7xl mx-auto px-lg lg:px-xl flex flex-wrap items-center justify-between gap-md text-xs sm:text-sm font-display font-bold">
+            <a href="#intellectual-project" class="hover:text-midnight-card transition-colors">الفكر الإسلامي والتجديد</a>
+            <span class="text-ink-muted/40" aria-hidden="true">•</span>
+            <a href="#intellectual-project" class="hover:text-midnight-card transition-colors">الدولة والنظام السياسي</a>
+            <span class="text-ink-muted/40" aria-hidden="true">•</span>
+            <a href="#intellectual-project" class="hover:text-midnight-card transition-colors">الحرية وحقوق الإنسان</a>
+            <span class="text-ink-muted/40" aria-hidden="true">•</span>
+            <a href="#intellectual-project" class="hover:text-midnight-card transition-colors">المواطنة والتعايش السلمي</a>
+            <span class="text-ink-muted/40" aria-hidden="true">•</span>
+            <a href="#intellectual-project" class="hover:text-midnight-card transition-colors">المرأة والأسرة</a>
+            <span class="text-ink-muted/40" aria-hidden="true">•</span>
+            <a href="#intellectual-project" class="hover:text-midnight-card transition-colors">التنمية والعدالة</a>
+          </div>
+        </div>
+
+        <!-- Centered Mission Statement + Archival Metrics Band -->
+        <div class="bg-gradient-to-b from-mist-glow/25 via-midnight to-midnight py-section border-b border-midnight-border/60">
+          <div class="max-w-5xl mx-auto px-lg lg:px-xl text-center flex flex-col items-center gap-lg">
+            <span class="font-display font-bold text-sm text-ice">رسالتي</span>
+            <blockquote class="font-quote text-pullquote-sm lg:text-pullquote text-white text-pretty leading-relaxed">
+              «إن النقد الذاتي والشجاعة في اعتراف الحركة بأخطائها ومراجعة مساراتها هو دليل نضجها الفكري وسر بقائها واستمراريتها، والحركات التي تطفئ شعلة النقد تحكم على نفسها بالتكلس.»
+            </blockquote>
+            <a href="#intellectual-project" class="inline-flex items-center gap-sm rounded-full border border-ice/40 bg-midnight-card/80 px-xl py-sm text-xs font-bold text-white hover:border-white transition-colors">
+              <span class="w-1.5 h-1.5 rounded-full bg-ice" aria-hidden="true"></span>
+              <span>المشروع الإصلاحي</span>
+            </a>
+
+            <!-- 5 Archival Metrics Bar -->
+            <div class="w-full grid grid-cols-2 sm:grid-cols-5 gap-md pt-xl mt-md border-t border-midnight-border/60">
+              <a href="#writings" class="flex flex-col items-center gap-xs p-md rounded-2xl bg-midnight-card/50 border border-midnight-border/50 hover:border-ice/50 transition-colors">
+                <span class="font-display font-black text-3xl text-white tabular-nums">144</span>
+                <span class="text-xs font-medium text-mist">إنتاج كتابي منشور</span>
+              </a>
+              <a href="#video-biography" class="flex flex-col items-center gap-xs p-md rounded-2xl bg-midnight-card/50 border border-midnight-border/50 hover:border-ice/50 transition-colors">
+                <span class="font-display font-black text-3xl text-white tabular-nums">442</span>
+                <span class="text-xs font-medium text-mist">فيديو وحوار موثق</span>
+              </a>
+              <a href="#timeline" class="flex flex-col items-center gap-xs p-md rounded-2xl bg-midnight-card/50 border border-midnight-border/50 hover:border-ice/50 transition-colors">
+                <span class="font-display font-black text-3xl text-white tabular-nums">100</span>
+                <span class="text-xs font-medium text-mist">محطة زمنية تاريخية</span>
+              </a>
+              <a href="#gallery" class="flex flex-col items-center gap-xs p-md rounded-2xl bg-midnight-card/50 border border-midnight-border/50 hover:border-ice/50 transition-colors">
+                <span class="font-display font-black text-3xl text-white tabular-nums">77</span>
+                <span class="text-xs font-medium text-mist">صورة أرشيفية موثقة</span>
+              </a>
+              <a href="#testimonials" class="col-span-2 sm:col-span-1 flex flex-col items-center gap-xs p-md rounded-2xl bg-midnight-card/50 border border-midnight-border/50 hover:border-ice/50 transition-colors">
+                <span class="font-display font-black text-3xl text-white tabular-nums">80</span>
+                <span class="text-xs font-medium text-mist">شهادة واقتباس موثق</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 01 | المشروع الفكري — MIDNIGHT ARCHITECTURAL CARDS -->
+      <section id="intellectual-project" class="bg-abyss py-section">
+        <div class="max-w-7xl mx-auto px-lg lg:px-xl flex flex-col gap-xl">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <span class="text-xs font-bold text-ice tabular-nums">01 • المشروع الفكري</span>
+              <h2 class="font-display text-chapter-mobile lg:text-chapter text-white">
+                المحاور الثمانية للمشروع الإصلاحي
+              </h2>
+              <p class="text-sm text-mist max-w-2xl">
+                خريطة معرفية شاملة توثق إسهامات الشيخ راشد الغنوشي في تجديد الفكر الإسلامي وتأصيل الدولة المدنية وحقوق الإنسان والمواطنة.
+              </p>
+            </div>
+            <a href="#writings" class="inline-flex items-center gap-sm self-start rounded-full border border-midnight-border bg-midnight-card px-lg py-sm text-xs font-bold text-white hover:border-ice transition-colors">
+              <span>استكشاف المشروع الفكري كاملاً</span>
+              <span class="material-symbols-outlined text-sm" aria-hidden="true">arrow_back</span>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-md">
+            <!-- 01 -->
+            <article class="rounded-2xl bg-midnight-card border border-midnight-border p-lg flex flex-col justify-between gap-lg hover:border-ice/60 transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="w-9 h-9 rounded-xl bg-abyss border border-midnight-border flex items-center justify-center font-display font-black text-sm text-gold tabular-nums">01</span>
+                <span class="text-xs font-semibold text-ice tabular-nums">10 موضوع وموقف</span>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-display font-bold text-lg text-white">الفكر الإسلامي والتجديد</h3>
+                <p class="text-xs text-mist leading-relaxed">دراسة العلاقة بين المرجعية الإسلامية وتحديات الحداثة بمكوناتها الفكرية والمؤسسية، واختبار قدرة الإسلام على استيعابها.</p>
+              </div>
+            </article>
+
+            <!-- 02 -->
+            <article class="rounded-2xl bg-midnight-card border border-midnight-border p-lg flex flex-col justify-between gap-lg hover:border-ice/60 transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="w-9 h-9 rounded-xl bg-abyss border border-midnight-border flex items-center justify-center font-display font-black text-sm text-gold tabular-nums">02</span>
+                <span class="text-xs font-semibold text-ice tabular-nums">15 موضوع وموقف</span>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-display font-bold text-lg text-white">الدولة والنظام السياسي</h3>
+                <p class="text-xs text-mist leading-relaxed">مفهوم وآليات الحكم القائم على الإرادة الشعبية، الانتخاب، والتداول السلمي للسلطة والتعددية السياسية.</p>
+              </div>
+            </article>
+
+            <!-- 03 -->
+            <article class="rounded-2xl bg-midnight-card border border-midnight-border p-lg flex flex-col justify-between gap-lg hover:border-ice/60 transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="w-9 h-9 rounded-xl bg-abyss border border-midnight-border flex items-center justify-center font-display font-black text-sm text-gold tabular-nums">03</span>
+                <span class="text-xs font-semibold text-ice tabular-nums">12 موضوع وموقف</span>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-display font-bold text-lg text-white">الحرية وحقوق الإنسان</h3>
+                <p class="text-xs text-mist leading-relaxed">الأطر الدستورية والقانونية التي تكفل للأفراد والمجموعات ممارسة نشاطاتهم ومبادراتهم دون قمع أو إقصاء.</p>
+              </div>
+            </article>
+
+            <!-- 04 -->
+            <article class="rounded-2xl bg-midnight-card border border-midnight-border p-lg flex flex-col justify-between gap-lg hover:border-ice/60 transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="w-9 h-9 rounded-xl bg-abyss border border-midnight-border flex items-center justify-center font-display font-black text-sm text-gold tabular-nums">04</span>
+                <span class="text-xs font-semibold text-ice tabular-nums">13 موضوع وموقف</span>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-display font-bold text-lg text-white">المجتمع والهوية</h3>
+                <p class="text-xs text-mist leading-relaxed">العلاقة القانونية والسياسية والاجتماعية التي تربط الفرد بالدولة وتحدد الحقوق والواجبات على أساس المساواة.</p>
+              </div>
+            </article>
+
+            <!-- 05 -->
+            <article class="rounded-2xl bg-midnight-card border border-midnight-border p-lg flex flex-col justify-between gap-lg hover:border-ice/60 transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="w-9 h-9 rounded-xl bg-abyss border border-midnight-border flex items-center justify-center font-display font-black text-sm text-gold tabular-nums">05</span>
+                <span class="text-xs font-semibold text-ice tabular-nums">11 موضوع وموقف</span>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-display font-bold text-lg text-white">المواطنة والتعايش السلمي</h3>
+                <p class="text-xs text-mist leading-relaxed">تأصيل مبدأ المواطنة الكاملة وضمان حقوق جميع مكونات المجتمع في إطار التعددية والتوافق الوطني.</p>
+              </div>
+            </article>
+
+            <!-- 06 -->
+            <article class="rounded-2xl bg-midnight-card border border-midnight-border p-lg flex flex-col justify-between gap-lg hover:border-ice/60 transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="w-9 h-9 rounded-xl bg-abyss border border-midnight-border flex items-center justify-center font-display font-black text-sm text-gold tabular-nums">06</span>
+                <span class="text-xs font-semibold text-ice tabular-nums">9 موضوع وموقف</span>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-display font-bold text-lg text-white">المرأة والأسرة في الإسلام</h3>
+                <p class="text-xs text-mist leading-relaxed">رؤية إصلاحية لدور المرأة الفاعل في المجال العام والسياسي وبناء الأسرة على قيم الشراكة والكرامة.</p>
+              </div>
+            </article>
+
+            <!-- 07 -->
+            <article class="rounded-2xl bg-midnight-card border border-midnight-border p-lg flex flex-col justify-between gap-lg hover:border-ice/60 transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="w-9 h-9 rounded-xl bg-abyss border border-midnight-border flex items-center justify-center font-display font-black text-sm text-gold tabular-nums">07</span>
+                <span class="text-xs font-semibold text-ice tabular-nums">8 موضوع وموقف</span>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-display font-bold text-lg text-white">الاقتصاد والتنمية والعدالة</h3>
+                <p class="text-xs text-mist leading-relaxed">التوازن بين المبادرة الاقتصادية الحرة والعدالة الاجتماعية ومكافحة التهميش الجهوي.</p>
+              </div>
+            </article>
+
+            <!-- 08 -->
+            <article class="rounded-2xl bg-midnight-card border border-midnight-border p-lg flex flex-col justify-between gap-lg hover:border-ice/60 transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="w-9 h-9 rounded-xl bg-abyss border border-midnight-border flex items-center justify-center font-display font-black text-sm text-gold tabular-nums">08</span>
+                <span class="text-xs font-semibold text-ice tabular-nums">14 موضوع وموقف</span>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-display font-bold text-lg text-white">القضايا الإقليمية والدولية</h3>
+                <p class="text-xs text-mist leading-relaxed">المواقف المبدئية من قضايا التحرر العربي، القضية الفلسطينية، والحوار الحضاري مع العالم.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 02 | الإنتاج الكتابي — CURVED LIGHT SURFACE SHOWCASE (ahmadalsayed.net Books Section) -->
+      <section id="writings" class="bg-surface text-ink rounded-t-3xl py-section">
+        <div class="max-w-7xl mx-auto px-lg lg:px-xl flex flex-col gap-xl">
+          <!-- Header & Interactive Pill Filters -->
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-lg border-b border-rule pb-lg">
+            <div class="flex flex-col gap-xs">
+              <span class="text-xs font-bold text-ink-muted tabular-nums">02 • مؤلفات الشيخ (144)</span>
+              <h2 class="font-display text-chapter-mobile lg:text-chapter text-ink">
+                المؤلفات والمقالات والدراسات
+              </h2>
+              <p class="text-sm text-ink-muted max-w-2xl">
+                يُعنى هذا القسم بعرض مؤلفات الشيخ، متضمناً بطاقة تعريفية لكل كتاب تقدم نبذة وافية عنه، مع بيان تصنيفاته الموضوعية.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-sm">
+              <button type="button" data-filter="books" aria-pressed="true" class="writing-tab rounded-full px-md py-sm text-xs font-bold bg-midnight text-white border border-midnight tabular-nums transition-colors">المؤلفات (33)</button>
+              <button type="button" data-filter="articles" aria-pressed="false" class="writing-tab rounded-full px-md py-sm text-xs font-bold bg-surface-card text-ink border border-rule hover:border-midnight tabular-nums transition-colors">المقالات (87)</button>
+              <button type="button" data-filter="studies" aria-pressed="false" class="writing-tab rounded-full px-md py-sm text-xs font-bold bg-surface-card text-ink border border-rule hover:border-midnight tabular-nums transition-colors">دراسات عنه (24)</button>
+            </div>
+          </div>
+
+          <!-- Books Panel: Featured Monograph + 6-Book Shelf -->
+          <div id="panel-books" class="writing-panel grid grid-cols-1 lg:grid-cols-12 gap-xl items-stretch">
+            <!-- Featured Book Card -->
+            <article class="lg:col-span-4 rounded-3xl bg-surface-card border border-rule p-xl shadow-sm flex flex-col justify-between gap-lg">
+              <div class="flex flex-col gap-sm">
+                <span class="inline-flex self-start rounded-full bg-mist-light px-md py-xs text-xs font-bold text-midnight">إصدار مرجعي • 1993</span>
+                <h3 class="font-display font-extrabold text-2xl text-ink">الحريات العامة في الدولة الإسلامية</h3>
+                <p class="text-sm text-ink-muted leading-relaxed">
+                  العمل الفكري الأبرز الذي أسّس فيه الغنوشي نظرية متكاملة حول الحريات العامة، المواطنة، والتداول السلمي للسلطة انطلاقاً من المقاصد الشرعية.
+                </p>
+              </div>
+              <div class="pt-md border-t border-rule flex items-center justify-between text-xs font-semibold text-ink-muted">
+                <span>مركز دراسات الوحدة العربية</span>
+                <span class="text-midnight font-bold">بيروت</span>
+              </div>
+            </article>
+
+            <!-- 6 Books Shelf -->
+            <div class="lg:col-span-8 rounded-3xl bg-mist-light/60 border border-rule p-xl flex flex-col justify-between">
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-md items-end">
+                <article class="group flex flex-col">
+                  <div class="h-56 rounded-xl bg-midnight text-white p-md flex flex-col justify-between border-r-4 border-gold shadow-md transition-transform group-hover:-translate-y-2">
+                    <span class="text-xs text-ice">1993</span>
+                    <h4 class="font-quote font-bold text-sm leading-snug">الحريات العامة في الدولة الإسلامية</h4>
+                    <span class="text-xs text-mist">راشد الغنوشي</span>
+                  </div>
+                </article>
+                <article class="group flex flex-col">
+                  <div class="h-60 rounded-xl bg-midnight-card text-white p-md flex flex-col justify-between border-r-4 border-ice shadow-md transition-transform group-hover:-translate-y-2">
+                    <span class="text-xs text-gold">2000</span>
+                    <h4 class="font-quote font-bold text-sm leading-snug">الحركة الإسلامية ومسألة التغيير</h4>
+                    <span class="text-xs text-mist">راشد الغنوشي</span>
+                  </div>
+                </article>
+                <article class="group flex flex-col">
+                  <div class="h-52 rounded-xl bg-abyss text-white p-md flex flex-col justify-between border-r-4 border-gold shadow-md transition-transform group-hover:-translate-y-2">
+                    <span class="text-xs text-ice">1999</span>
+                    <h4 class="font-quote font-bold text-sm leading-snug">مقاربات في العلمانية والمجتمع المدني</h4>
+                    <span class="text-xs text-mist">راشد الغنوشي</span>
+                  </div>
+                </article>
+                <article class="group flex flex-col">
+                  <div class="h-60 rounded-xl bg-surface-card text-ink border border-rule p-md flex flex-col justify-between border-r-4 border-midnight shadow-md transition-transform group-hover:-translate-y-2">
+                    <span class="text-xs text-gold-dark font-bold">2011</span>
+                    <h4 class="font-quote font-bold text-sm leading-snug">من تجربة الحركة الإسلامية في تونس</h4>
+                    <span class="text-xs text-ink-muted">راشد الغنوشي</span>
+                  </div>
+                </article>
+                <article class="group flex flex-col">
+                  <div class="h-52 rounded-xl bg-midnight text-white p-md flex flex-col justify-between border-r-4 border-ice shadow-md transition-transform group-hover:-translate-y-2">
+                    <span class="text-xs text-gold">1989</span>
+                    <h4 class="font-quote font-bold text-sm leading-snug">القدر عند ابن تيمية</h4>
+                    <span class="text-xs text-mist">راشد الغنوشي</span>
+                  </div>
+                </article>
+                <article class="group flex flex-col">
+                  <div class="h-56 rounded-xl bg-midnight-card text-white p-md flex flex-col justify-between border-r-4 border-gold shadow-md transition-transform group-hover:-translate-y-2">
+                    <span class="text-xs text-ice">2012</span>
+                    <h4 class="font-quote font-bold text-sm leading-snug">الديمقراطية وحقوق الإنسان في الإسلام</h4>
+                    <span class="text-xs text-mist">راشد الغنوشي</span>
+                  </div>
+                </article>
+              </div>
+              <div class="mt-md h-1.5 rounded-full bg-midnight/15" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <!-- Articles Panel -->
+          <div id="panel-articles" hidden class="writing-panel grid grid-cols-1 md:grid-cols-3 gap-lg">
+            <article class="rounded-2xl border border-rule bg-surface-card p-lg flex flex-col gap-sm">
+              <span class="text-xs font-bold text-gold-dark">مقال فكري • 2016</span>
+              <h3 class="font-display font-bold text-lg text-ink">من الإسلام السياسي إلى الديمقراطية الإسلامية</h3>
+              <p class="text-sm text-ink-muted">قراءة في التخصص الوظيفي بين العمل الدعوي والعمل الحزبي المدني في التجربة التونسية.</p>
+            </article>
+            <article class="rounded-2xl border border-rule bg-surface-card p-lg flex flex-col gap-sm">
+              <span class="text-xs font-bold text-gold-dark">مقال سياسي • 2014</span>
+              <h3 class="font-display font-bold text-lg text-ink">التوافق الوطني بوصفه خياراً استراتيجياً</h3>
+              <p class="text-sm text-ink-muted">تأملات في إدارة المرحلة الانتقالية وبناء الدستور التونسي عبر الحوار الشامل.</p>
+            </article>
+            <article class="rounded-2xl border border-rule bg-surface-card p-lg flex flex-col gap-sm">
+              <span class="text-xs font-bold text-gold-dark">مقال فلسفي • 1998</span>
+              <h3 class="font-display font-bold text-lg text-ink">العلمانية الجزئية والعلمانية الشاملة</h3>
+              <p class="text-sm text-ink-muted">مناقشة العلاقة بين الحياد الإجرائي للدولة والحضور القيمي للأديان في المجال العام.</p>
+            </article>
+          </div>
+
+          <!-- Studies Panel -->
+          <div id="panel-studies" hidden class="writing-panel grid grid-cols-1 md:grid-cols-3 gap-lg">
+            <article class="rounded-2xl border border-rule bg-surface-card p-lg flex flex-col gap-sm">
+              <span class="text-xs font-bold text-gold-dark">أطروحة أكاديمية • عزام التميمي</span>
+              <h3 class="font-display font-bold text-lg text-ink">راشد الغنوشي: ديمقراطي داخل الإسلام السياسي</h3>
+              <p class="text-sm text-ink-muted">دراسة موثقة لتطور الفكر الديمقراطي لدى الغنوشي ومقارباته في الحريات والمواطنة.</p>
+            </article>
+            <article class="rounded-2xl border border-rule bg-surface-card p-lg flex flex-col gap-sm">
+              <span class="text-xs font-bold text-gold-dark">دراسة مقارنة • جون إسبوزيتو</span>
+              <h3 class="font-display font-bold text-lg text-ink">الإسلام والديمقراطية في شمال أفريقيا</h3>
+              <p class="text-sm text-ink-muted">تحليل لإسهامات الغنوشي في تقريب المفاهيم الدستورية الحديثة من التراث المقاصدي.</p>
+            </article>
+            <article class="rounded-2xl border border-rule bg-surface-card p-lg flex flex-col gap-sm">
+              <span class="text-xs font-bold text-gold-dark">قراءة نقدية • عبد الوهاب الأفندي</span>
+              <h3 class="font-display font-bold text-lg text-ink">جدلية الدولة والمجتمع في فكر الغنوشي</h3>
+              <p class="text-sm text-ink-muted">تتبع تحولات مفهوم الدولة المدنية والمجتمع الأهلي عبر أربعة عقود من التأليف.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 03 | الخط الزمني الموسع — DARK MIDNIGHT TIMELINE -->
+      <section id="timeline" class="bg-midnight text-mist-light py-section">
+        <div class="max-w-7xl mx-auto px-lg lg:px-xl flex flex-col gap-xl">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-md border-b border-midnight-border pb-lg">
+            <div class="flex flex-col gap-xs">
+              <span class="text-xs font-bold text-ice tabular-nums">03 • الخط الزمني الموسع</span>
+              <h2 class="font-display text-chapter-mobile lg:text-chapter text-white">
+                ستة عقود من التحولات التاريخية (1941–الآن)
+              </h2>
+            </div>
+            <a href="#video-biography" class="inline-flex items-center gap-xs text-xs font-bold text-ice hover:text-white">
+              <span>استعراض الخط الزمني الكامل</span>
+              <span class="material-symbols-outlined text-sm" aria-hidden="true">arrow_back</span>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-lg">
+            <article class="rounded-2xl bg-midnight-card border border-midnight-border p-lg flex flex-col justify-between gap-md">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-black text-base text-gold tabular-nums">1941 – 1968</span>
+                <span class="rounded-full bg-abyss border border-midnight-border px-md py-xs text-xs font-bold text-ice-soft tabular-nums">10 محطة</span>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-display font-bold text-xl text-white">01. النشأة والتكوين الفلسفي</h3>
+                <p class="text-sm text-mist leading-relaxed">الولادة في الحامة بالجنوب التونسي، والتعليم الزيتوني، ثم دراسة الفلسفة في دمشق وباريس.</p>
+              </div>
+            </article>
+
+            <article class="rounded-2xl bg-midnight-card border border-midnight-border p-lg flex flex-col justify-between gap-md">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-black text-base text-gold tabular-nums">1969 – 1989</span>
+                <span class="rounded-full bg-abyss border border-midnight-border px-md py-xs text-xs font-bold text-ice-soft tabular-nums">25 محطة</span>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-display font-bold text-xl text-white">02. تأسيس الاتجاه الإسلامي والمحاكمات</h3>
+                <p class="text-sm text-mist leading-relaxed">العودة إلى تونس، إطلاق حركة الاتجاه الإسلامي، وسنوات السجن والمواجهة السياسية.</p>
+              </div>
+            </article>
+
+            <article class="rounded-2xl bg-midnight-card border border-midnight-border p-lg flex flex-col justify-between gap-md">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-black text-base text-gold tabular-nums">1989 – 2011</span>
+                <span class="rounded-full bg-abyss border border-midnight-border px-md py-xs text-xs font-bold text-ice-soft tabular-nums">20 محطة</span>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-display font-bold text-xl text-white">03. المنفى اللندني والنضج الفكري</h3>
+                <p class="text-sm text-mist leading-relaxed">عقدان من الإقامة في لندن، والتأليف في الحريات العامة والحوار مع الجامعات العالمية.</p>
+              </div>
+            </article>
+
+            <article class="rounded-2xl bg-midnight-card border border-midnight-border p-lg flex flex-col justify-between gap-md">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-black text-base text-gold tabular-nums">2011 – 2018</span>
+                <span class="rounded-full bg-abyss border border-midnight-border px-md py-xs text-xs font-bold text-ice-soft tabular-nums">27 محطة</span>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-display font-bold text-xl text-white">04. العودة والتوافق الدستوري</h3>
+                <p class="text-sm text-mist leading-relaxed">العودة بعد الثورة التونسية، وقيادة مسار التوافق الوطني لإقرار دستور 2014.</p>
+              </div>
+            </article>
+
+            <article class="rounded-2xl bg-midnight-card border border-midnight-border p-lg flex flex-col justify-between gap-md">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-black text-base text-gold tabular-nums">2019 – 2021</span>
+                <span class="rounded-full bg-abyss border border-midnight-border px-md py-xs text-xs font-bold text-ice-soft tabular-nums">10 محطة</span>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-display font-bold text-xl text-white">05. رئاسة البرلمان التونسي</h3>
+                <p class="text-sm text-mist leading-relaxed text-balance">انتخابه رئيساً لمجلس نواب الشعب وتكريس التداول الديمقراطي السلمي.</p>
+              </div>
+            </article>
+
+            <article class="rounded-2xl bg-midnight-card border border-midnight-border p-lg flex flex-col justify-between gap-md">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-black text-base text-gold tabular-nums">2021 – الآن</span>
+                <span class="rounded-full bg-abyss border border-midnight-border px-md py-xs text-xs font-bold text-ice-soft tabular-nums">8 محطة</span>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-display font-bold text-xl text-white">06. المعارضة والدفاع عن الشرعية</h3>
+                <p class="text-sm text-mist leading-relaxed">مواجهة الأزمة الدستورية والدفاع عن استقلالية القضاء والشرعية الديمقراطية.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. 04 | سيرته بلسانه — VISUAL ARCHIVE / DOCUMENTARY SHOWCASE -->
+      <section id="video-biography" class="bg-abyss text-mist-light py-section border-t border-midnight-border/60">
+        <div class="max-w-7xl mx-auto px-lg lg:px-xl">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-center">
+            <!-- 7-Col Video Frame -->
+            <div class="lg:col-span-7">
+              <div class="relative rounded-3xl overflow-hidden border border-midnight-border bg-midnight-card shadow-2xl">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDNZof6Kccpba6zErU3jJoKkh4lXKNvTzoL6JDEOc2fsuUi1SEu8Rf7L0cZKrmJEQbJBW8CbdqhXu6gtEPPgxuYEjrXAqTBqaip6VZWTISFTJLEF_jJ9gf73X3k1Wol--kLG7FlqbMprTmabPRydCnevHcMhqWjmg2Y1e_LRrr4mZz7l4JfgBd_S8giVM4Jn4wngBaWO4pVrGCDfrbk05Ed7Rh1WXE3hrKG2g_2MtNbr2F3s3X9P-3_0A" alt="لقطة من الحلقة الأولى من برنامج مراجعات مع الشيخ راشد الغنوشي والدكتور عزام التميمي" class="w-full h-[340px] lg:h-[420px] object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-abyss via-abyss/25 to-transparent flex flex-col justify-between p-lg">
+                  <span class="self-start rounded-full bg-abyss/90 border border-midnight-border px-md py-xs text-xs font-bold text-gold">الحلقة 01 • مراجعات</span>
+                  <div class="flex items-end justify-between gap-md">
+                    <div>
+                      <h3 class="font-display font-extrabold text-2xl text-white">من تونس إلى مصر والهروب إلى سوريا</h3>
+                      <p class="text-xs text-ice-soft mt-xs">حوار مع الدكتور عزام التميمي • من حديثه عن نشأته</p>
+                    </div>
+                    <button type="button" aria-label="تشغيل الحلقة" class="w-14 h-14 rounded-full bg-white text-abyss flex items-center justify-center hover:bg-ice-soft transition-colors shrink-0 shadow-lg">
+                      <span class="material-symbols-outlined text-3xl" aria-hidden="true">play_arrow</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5-Col Editorial Context -->
+            <div class="lg:col-span-5 flex flex-col gap-lg">
+              <span class="text-xs font-bold text-ice tabular-nums">04 • سيرته بلسانه • 442 مادة مرئية</span>
+              <h2 class="font-display text-chapter-mobile lg:text-chapter text-white">
+                من الحامة إلى بدايات التكوين
+              </h2>
+              <p class="text-sm text-mist leading-relaxed text-pretty">
+                في الحلقة الأولى من «مراجعات»، يستعيد الشيخ نشأته ورحلته إلى مصر وسوريا، ويتحدث عن التحولات الفكرية والسياسية التي صاغت تجربته.
+              </p>
+              <div class="flex flex-wrap items-center gap-sm pt-xs">
+                <button type="button" class="inline-flex items-center gap-sm rounded-full bg-white text-abyss hover:bg-mist-light px-xl py-md text-sm font-bold transition-colors">
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">play_circle</span>
+                  <span>مشاهدة الحلقة كاملة</span>
+                </button>
+                <a href="#gallery" class="inline-flex items-center gap-sm rounded-full border border-midnight-border bg-midnight-card text-white hover:border-ice px-lg py-md text-sm font-bold transition-colors">
+                  <span>كل النتاج المرئي</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. 05 | قالوا عنه & 06 | صور من المسيرة — CURVED LIGHT SECTION -->
+      <div class="bg-surface text-ink rounded-t-3xl">
+
+        <!-- 05 | قالوا عنه -->
+        <section id="testimonials" class="py-section border-b border-rule">
+          <div class="max-w-7xl mx-auto px-lg lg:px-xl">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+              <div class="lg:col-span-4 flex flex-col gap-lg">
+                <span class="text-xs font-bold text-ink-muted tabular-nums">05 • قالوا عنه</span>
+                <h2 class="font-display font-extrabold text-3xl text-ink">شهادة واحدة في كل مرة</h2>
+
+                <div class="flex items-center gap-sm">
+                  <button id="prev-testimonial" type="button" aria-label="الشهادة السابقة" class="w-10 h-10 rounded-full border border-rule bg-surface-card flex items-center justify-center hover:border-midnight transition-colors">
+                    <span class="material-symbols-outlined text-lg" aria-hidden="true">chevron_right</span>
+                  </button>
+                  <button id="next-testimonial" type="button" aria-label="الشهادة التالية" class="w-10 h-10 rounded-full border border-rule bg-surface-card flex items-center justify-center hover:border-midnight transition-colors">
+                    <span class="material-symbols-outlined text-lg" aria-hidden="true">chevron_left</span>
+                  </button>
+                  <span id="testimonial-counter" class="text-sm font-bold text-ink-muted tabular-nums pr-sm">02 / 06</span>
+                </div>
+
+                <div class="pt-md border-t border-rule flex flex-col gap-xs">
+                  <span id="testimonial-author" class="font-display font-bold text-lg text-ink">الدكتور محمد سليم العوا</span>
+                  <span id="testimonial-role" class="text-xs text-ink-muted leading-relaxed">فقيه ومفكر دستوري مصري، والأمين العام الأسبق للاتحاد العالمي لعلماء المسلمين</span>
+                </div>
+              </div>
+
+              <div class="lg:col-span-8 rounded-3xl bg-surface-card border border-rule p-xl lg:p-2xl shadow-sm">
+                <blockquote id="testimonial-quote" class="font-quote text-pullquote-sm lg:text-2xl leading-loose text-ink text-pretty">
+                  «أجد دائماً لما يكتبه أخي راشد الغنوشي مذاقاً حلواً متميزاً، فيه صدق اللهجة، ودقة النظر، ورهافة حسّ الكاتب الذي يقدّم لأمته دواء لعللها بنفس مشفقة على هذه الأمة، حريصة عليها. وأشعر كلما قرأت لأخي راشد بالفرق الكبير بين المفكر المسلم الملتزم الذي يعيش لحركة الإسلام ونهضته، ويعاني ويتحمل صابراً، وبين المترفين من حملة القلم الذين يتعاملون مع قضايا الفكر بتكلف وزينة.»
+                </blockquote>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 06 | صور من المسيرة -->
+        <section id="gallery" class="py-section">
+          <div class="max-w-7xl mx-auto px-lg lg:px-xl flex flex-col gap-xl">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <span class="text-xs font-bold text-ink-muted tabular-nums">06 • صور من المسيرة • 77</span>
+                <h2 class="font-display text-chapter-mobile lg:text-chapter text-ink">
+                  شواهد مصوّرة من مسيرته
+                </h2>
+              </div>
+              <a href="#gallery" class="inline-flex items-center gap-xs rounded-full border border-rule bg-surface-card px-lg py-sm text-xs font-bold text-ink hover:border-midnight transition-colors">
+                <span>عرض كل الصور (77)</span>
+                <span class="material-symbols-outlined text-sm" aria-hidden="true">arrow_back</span>
+              </a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-lg">
+              <figure class="md:col-span-6 rounded-2xl overflow-hidden bg-surface-card border border-rule flex flex-col">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCpHerfO5w6MMF-CFzfAcc5TreAWCdkeFt0riSmkgbOpAS2M-10yVrm4RCn--S1fBc-kFGjfLkzxMe2qki8aP2JF4GuKbY2JXHeNV26BGqklCNuuWuwjv8dqiEFG2pqwC5r4sM8h1eNCvA1_lN-u7ANLjZK6pdIu3C3dkwzIocxFe9hniIpLcmYFbeA4tXknOZgYVsZzgCkObwWqPHTOzLhU0U2JwCJOqV3JCV21MkWIR4V5g" alt="راشد الغنوشي خلال مؤتمر صحفي بتونس في فبراير 2011" class="w-full h-72 lg:h-80 object-cover">
+                <figcaption class="p-md flex items-center justify-between gap-md">
+                  <span class="text-sm font-semibold text-ink">راشد الغنوشي خلال مؤتمر صحفي في تونس عقب العودة عام 2011</span>
+                  <span class="text-xs font-bold text-ink-muted tabular-nums shrink-0">لوحة 01</span>
+                </figcaption>
+              </figure>
+
+              <div class="md:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-lg">
+                <figure class="rounded-2xl overflow-hidden bg-surface-card border border-rule flex flex-col">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBuGuE5QtS2u8CGqEYLu-Uq5wWnb89bupooicscjFxtq17tuiNkCSkTQVfIdp7eCwri4-vmqY3gHY-0dmK750U5RqXt4WezqDvTmaV57He3w3ZZlAYIHhqyWXWCqJTcIy2T1jHFzyDjCt7uNo_dRsL16fRZnIuJ3R4t72XTtyCHuNfQ3_-OF89V_SBiiHLvNwvzVtdRvs_IVZoD_gNei8__59w0QPJYADc2QWmpyl8U0ywfSQ" alt="صورة أرشيفية نادرة لراشد الغنوشي في شبابه" class="w-full h-40 object-cover">
+                  <figcaption class="p-md text-xs font-semibold text-ink">صورة أرشيفية نادرة لراشد الغنوشي في سنوات الدراسة</figcaption>
+                </figure>
+                <figure class="rounded-2xl overflow-hidden bg-surface-card border border-rule flex flex-col">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDOHL845WT3OPEPCTWVyda1hCI_aIcpQaTjrQGJJlTSS8TinNgEdtnOF6KTd9Y31MC5xS-AR4Mcia5yra5aywr56MCYZbcScCBkmbhfoz0mwqz3qUCnb12htUZF6YxSLcWuELuhfU03HVYiSyowO_NbBcVm56ANfEob7l5JiOqEYO52hLpi5etJJqCu77TGZxO19XDHmbN6nrZ4Ht6HIRqDxbxZBorEwApPLmql8srA97zs" alt="مناظرة فكرية بين راشد الغنوشي ومثقفين تونسيين" class="w-full h-40 object-cover">
+                  <figcaption class="p-md text-xs font-semibold text-ink">مناظرة فكرية عامة حول قضايا الحريات والمجتمع المدني</figcaption>
+                </figure>
+                <figure class="rounded-2xl overflow-hidden bg-surface-card border border-rule flex flex-col">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBDSEjCcb5zyddbQ0E9k4s6S6oF3QZWu7Ocx6qNBXwPSaLLcYeGK0zLmHfoEuH0xDuVh1dyBTgeYLISDvhHdDeNA1Om_LEimoOPAEuspG8RlnPRCtcmGk-Lp9r_E674hZ8H_P6Oc1uAJbGrTLtKkkQZAWSa0S0oV2FofSNsHmTgrfMQkEWRxgyURa-CG1P128r5PBTlE1MjqQdv6R3ZUgGOipm5hVr_aDu4BjOU_KyYlLeq-A" alt="لقاء سياسي وحوار وطني في تونس" class="w-full h-40 object-cover">
+                  <figcaption class="p-md text-xs font-semibold text-ink">لقاء سياسي ومشاورات الحوار الوطني التونسي</figcaption>
+                </figure>
+                <figure class="rounded-2xl overflow-hidden bg-surface-card border border-rule flex flex-col">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDB_HsfFAqUBl-sVZuZQ6Ksftbnq43U3nFwCFtwtPVE_Nr5IfNJgk4truKaWjaWVFnUXlUGpsatlO9u_oCAKuoyFyCD1WLQnJgV9EEKZrH7XD0e4BIwQZrxdaiPhAJnDFPIuryfengE_ecuL5gBt2XiRoaC6YA5Akw5Z9I_IlJne1HDKYapAnDb0jRW1qb92dWjErrbdc-Dm38px4plzUxjJ7dB6DA3VX5l_avi5w4qSN8qcw" alt="تسليم إدارة الجلسة الافتتاحية بمجلس نواب الشعب" class="w-full h-40 object-cover">
+                  <figcaption class="p-md text-xs font-semibold text-ink">تسليم إدارة الجلسة الافتتاحية بمجلس نواب الشعب</figcaption>
+                </figure>
+              </div>
+
+              <figure class="md:col-span-12 rounded-2xl overflow-hidden bg-surface-card border border-rule grid grid-cols-1 md:grid-cols-12 items-center">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCPrB_LQ6pH2-nzbU-ZXaBorTL_mpsrZSbsyyOA-ml3llfPhlaSwygcSdu-cKKArkcRRv2QFOs39nmHXXE4WjMDkoNQ9TxxRj_jaMv1FvnKkxsb6Ot6rZBruAIQ5_edZ_pVg-0HEgj6ZNW3_49uTY5zOtyTKacJ4JMNTLjwgVqenhvF4by0GdFEiR3qjWaRxeiwts7T_RHzvHE0LuSFkQtzjm2WnJelIlce01-7_DfBra72" alt="مشاركة الشيخ راشد الغنوشي في منتدى دولي" class="md:col-span-8 w-full h-60 object-cover">
+                <figcaption class="md:col-span-4 p-xl flex flex-col gap-sm">
+                  <span class="text-xs font-bold text-gold-dark tabular-nums">لوحة 06 • الحضور الدولي</span>
+                  <span class="font-display font-bold text-xl text-ink">الشيخ راشد الغنوشي في ندوة فكرية دولية حول الديمقراطية</span>
+                  <span class="text-xs text-ink-muted">مشاركات وحوارات مع مراكز الأبحاث والجامعات العالمية حول التجربة التونسية.</span>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- DEEP ABYSS FOOTER WITH SUBTLE WATERMARK (ahmadalsayed.net inspired) -->
+    <footer class="relative overflow-hidden bg-abyss text-mist pt-section pb-xl border-t border-midnight-border">
+      <div class="max-w-7xl mx-auto px-lg lg:px-xl flex flex-col gap-xl relative z-10">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-xl">
+          <div class="md:col-span-5 flex flex-col gap-md">
+            <span class="font-display font-black text-3xl text-white">راشد الغنوشي</span>
+            <p class="text-sm text-mist max-w-sm leading-relaxed">
+              الموقع الرسمي والأرشيف الفكري للشيخ راشد الغنوشي: مؤلفاته، محاضراته، ومشروعه الإصلاحي.
+            </p>
+          </div>
+
+          <div class="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-lg text-sm">
+            <div class="flex flex-col gap-sm">
+              <h3 class="font-display font-bold text-white">المحتوى</h3>
+              <a href="#writings" class="text-mist hover:text-white">المؤلفات والكتب</a>
+              <a href="#video-biography" class="text-mist hover:text-white">سيرته بلسانه</a>
+              <a href="#gallery" class="text-mist hover:text-white">صور من المسيرة</a>
+            </div>
+            <div class="flex flex-col gap-sm">
+              <h3 class="font-display font-bold text-white">المشروع</h3>
+              <a href="#intellectual-project" class="text-mist hover:text-white">المشروع الفكري</a>
+              <a href="#timeline" class="text-mist hover:text-white">الخط الزمني</a>
+              <a href="#testimonials" class="text-mist hover:text-white">قالوا عنه</a>
+            </div>
+            <div class="flex flex-col gap-sm">
+              <h3 class="font-display font-bold text-white">الأرشيف</h3>
+              <a href="#hero" class="text-mist hover:text-white">المقدمة</a>
+              <a href="#hero" class="text-mist hover:text-white">منهجية التوثيق</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-lg border-t border-midnight-border/60 flex flex-col sm:flex-row items-center justify-between gap-sm text-xs text-mist tabular-nums">
+          <span>© 2026 أرشيف راشد الغنوشي الفكري • الحامة — تونس</span>
+          <span>جميع الحقوق محفوظة للتوثيق البحثي والمعرفي</span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const searchBtn = document.getElementById('search-toggle-btn');
+      const searchDrawer = document.getElementById('search-drawer');
+      const searchClose = document.getElementById('search-close-btn');
+      searchBtn.addEventListener('click', function () { searchDrawer.hidden = !searchDrawer.hidden; });
+      searchClose.addEventListener('click', function () { searchDrawer.hidden = true; });
+
+      const tabs = document.querySelectorAll('.writing-tab');
+      const panels = document.querySelectorAll('.writing-panel');
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          const target = tab.getAttribute('data-filter');
+          tabs.forEach(function (t) {
+            const active = t === tab;
+            t.setAttribute('aria-pressed', active ? 'true' : 'false');
+            t.className = active
+              ? 'writing-tab rounded-full px-md py-sm text-xs font-bold bg-midnight text-white border border-midnight tabular-nums transition-colors'
+              : 'writing-tab rounded-full px-md py-sm text-xs font-bold bg-surface-card text-ink border border-rule hover:border-midnight tabular-nums transition-colors';
+          });
+          panels.forEach(function (panel) {
+            panel.hidden = panel.id !== 'panel-' + target;
+          });
+        });
+      });
+
+      const testimonials = [
+        {
+          counter: '01 / 06',
+          quote: '«يمثل راشد الغنوشي نموذجاً نادراً للمفكر الذي لم ينفصل عن هموم مجتمعه، وظل يطوّر أطروحاته حول الحرية والمواطنة والدولة المدنية انطلاقاً من قراءة مقاصدية عميقة.»',
+          author: 'الدكتور برهان غليون',
+          role: 'مفكر وأستاذ علم الاجتماع السياسي في جامعة السوربون'
+        },
+        {
+          counter: '02 / 06',
+          quote: '«أجد دائماً لما يكتبه أخي راشد الغنوشي مذاقاً حلواً متميزاً، فيه صدق اللهجة، ودقة النظر، ورهافة حسّ الكاتب الذي يقدّم لأمته دواء لعللها بنفس مشفقة على هذه الأمة، حريصة عليها. وأشعر كلما قرأت لأخي راشد بالفرق الكبير بين المفكر المسلم الملتزم الذي يعيش لحركة الإسلام ونهضته، ويعاني ويتحمل صابراً، وبين المترفين من حملة القلم الذين يتعاملون مع قضايا الفكر بتكلف وزينة.»',
+          author: 'الدكتور محمد سليم العوا',
+          role: 'فقيه ومفكر دستوري مصري، والأمين العام الأسبق للاتحاد العالمي لعلماء المسلمين'
+        },
+        {
+          counter: '03 / 06',
+          quote: '«إسهامات الغنوشي في تأصيل التداول السلمي للسلطة والتوافق الدستوري شكّلت علامة فارقة في الفكر السياسي العربي المعاصر.»',
+          author: 'البروفيسور جون إسبوزيتو',
+          role: 'أستاذ الشؤون الدولية والدراسات الإسلامية في جامعة جورجتاون'
+        }
+      ];
+      let currentIdx = 1;
+      const counterEl = document.getElementById('testimonial-counter');
+      const quoteEl = document.getElementById('testimonial-quote');
+      const authorEl = document.getElementById('testimonial-author');
+      const roleEl = document.getElementById('testimonial-role');
+
+      function renderTestimonial(idx) {
+        const item = testimonials[idx];
+        counterEl.textContent = item.counter;
+        quoteEl.textContent = item.quote;
+        authorEl.textContent = item.author;
+        roleEl.textContent = item.role;
+      }
+
+      document.getElementById('prev-testimonial').addEventListener('click', function () {
+        currentIdx = (currentIdx - 1 + testimonials.length) % testimonials.length;
+        renderTestimonial(currentIdx);
+      });
+      document.getElementById('next-testimonial').addEventListener('click', function () {
+        currentIdx = (currentIdx + 1) % testimonials.length;
+        renderTestimonial(currentIdx);
+      });
+    })();
+  </script>
+
+
+</body></html>

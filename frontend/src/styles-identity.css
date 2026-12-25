@@ -1,0 +1,822 @@
+/* ============================================================================
+   Unified Four-Color Editorial Identity — Homepage Composition
+   Ink green, grey-green shades, ivory/warm paper, and a single copper accent.
+   ============================================================================ */
+
+:root {
+  --ink-950: #06131A;
+  --ink-900: #091B24;
+  --ink-800: #0F2733;
+  --ink-700: #0F2733;
+  --copper-600: #7C5E28;
+  --copper-600: #7C5E28;
+  --copper-500: #D1AE6C;
+  --copper-300: #D1AE6C;
+  --copper-300: #D1AE6C;
+  --paper-100: #FFFFFF;
+  --paper-200: #F7FAFB;
+  --paper-300: #EBF3F6;
+  --paper-300: #EBF3F6;
+  --sage-200: #EBF3F6;
+  --sage-100: #EBF3F6;
+}
+
+/* ── Header: ivory paper band, ink green typography, balanced navigation ─────────────── */
+.site-header {
+  background: var(--paper-200);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.site-header .main-nav {
+  transform: translateX(-18px);
+}
+
+.site-header .nav-link.active {
+  color: var(--ink-700);
+  background: rgba(22, 59, 75, 0.14);
+  border-color: rgba(22, 59, 75, 0.34);
+}
+
+.site-header .nav-link > .material-symbols-outlined {
+  color: var(--copper-600);
+}
+
+:root[data-theme='dark'] .site-header {
+  background: var(--ink-900);
+}
+
+:root[data-theme='dark'] .site-header .nav-link.active {
+  color: var(--paper-100);
+  background: rgba(136, 183, 202, 0.16);
+  border-color: rgba(136, 183, 202, 0.36);
+}
+
+/* ── Hero: deep ink green with warm copper portrait light ─────────────────── */
+.home-hero-stage {
+  min-height: min(760px, calc(100svh - var(--header-height, 76px)));
+  background:
+    radial-gradient(62% 86% at 72% 36%, rgba(22, 59, 75, 0.34), transparent 68%),
+    linear-gradient(118deg, #06131A 0%, #091B24 46%, #0F2733 100%);
+  color: var(--text-on-brand);
+}
+
+.home-hero-stage::before {
+  background-image:
+    linear-gradient(rgba(209, 174, 108, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(209, 174, 108, 0.05) 1px, transparent 1px);
+  background-size: 52px 52px;
+}
+
+.home-hero-stage::after {
+  background: linear-gradient(0deg, #06131A 0%, rgba(6, 19, 26, 0.75) 22%, transparent 100%);
+}
+
+.home-hero-claim { color: var(--copper-300); }
+.home-hero-name { color: var(--paper-100); }
+.home-hero-intro { color: var(--text-on-brand-muted); }
+
+.home-hero-primary {
+  color: #06131A;
+  background: var(--copper-300);
+  border-color: var(--copper-300);
+}
+
+.home-hero-primary:hover {
+  color: #06131A;
+  background: var(--copper-300);
+}
+
+.home-hero-secondary {
+  color: var(--paper-100);
+  border-color: rgba(209, 174, 108, 0.42);
+}
+
+.home-hero-secondary:hover {
+  background: rgba(209, 174, 108, 0.12);
+}
+
+.home-hero-foot {
+  color: var(--text-on-brand-muted);
+  border-top-color: rgba(209, 174, 108, 0.2);
+}
+
+/* ── Archive ribbon: ink green plinth, crisp ivory numerals ──────────── */
+.archive-ribbon,
+:root[data-theme='light'] .archive-ribbon,
+:root[data-theme='dark'] .archive-ribbon {
+  color: var(--paper-100);
+  background: linear-gradient(90deg, #0F2733 0%, #7C5E28 50%, #0F2733 100%);
+  border-block: 1px solid rgba(209, 174, 108, 0.26);
+}
+
+.archive-ribbon .ribbon-grid { min-height: 76px; }
+
+.archive-ribbon .ribbon-stat {
+  border-inline-start: 1px solid rgba(209, 174, 108, 0.24);
+  transition: background-color 160ms ease-out;
+}
+
+.archive-ribbon .ribbon-stat:hover {
+  background: rgba(209, 174, 108, 0.1);
+}
+
+.archive-ribbon .ribbon-stat strong,
+:root[data-theme='light'] .ribbon-stat strong {
+  color: var(--paper-100);
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.archive-ribbon .ribbon-stat span { color: var(--text-on-brand-muted); }
+
+/* ── Quote spotlight: ivory folio with copper quotation mark ─────────── */
+.quote-spotlight,
+:root[data-theme='light'] .quote-spotlight,
+:root[data-theme='dark'] .quote-spotlight {
+  color: var(--ink-800);
+  background:
+    radial-gradient(75% 80% at 85% 20%, rgba(22, 59, 75, 0.12), transparent 65%),
+    linear-gradient(160deg, #FFFFFF 0%, #EBF3F6 100%);
+  border-block: 1px solid var(--hairline);
+}
+
+.quote-spotlight blockquote,
+:root[data-theme='light'] .quote-spotlight blockquote {
+  color: var(--ink-800);
+  font-family: var(--font-editorial, 'Amiri', serif);
+  line-height: 1.55;
+}
+
+.quote-mark,
+:root[data-theme='light'] .quote-mark {
+  color: rgba(22, 59, 75, 0.5);
+  font-family: var(--font-editorial, 'Amiri', serif);
+}
+
+.quote-meta-line,
+:root[data-theme='light'] .quote-meta-line { color: var(--silver); }
+.quote-meta-line .source-book { color: var(--copper-600); font-weight: 700; }
+
+.quote-nav-btn,
+:root[data-theme='light'] .quote-nav-btn {
+  color: var(--ink-700);
+  background: var(--paper-100);
+  border-color: var(--hairline);
+}
+
+.quote-nav-btn:hover {
+  color: #FFFFFF;
+  background: var(--ink-700);
+  border-color: var(--ink-700);
+}
+
+.quote-progress-track,
+:root[data-theme='light'] .quote-progress-track { background: var(--sage-200); }
+.quote-progress-fill,
+:root[data-theme='light'] .quote-progress-fill { background: var(--copper-600); }
+
+/* ── 8 Axes: deep ink green ground, ivory atlas cards, copper top rule ──────── */
+#reform-project.band-void {
+  color: var(--paper-100);
+  background:
+    radial-gradient(60% 50% at 15% 0%, rgba(22, 59, 75, 0.16), transparent 62%),
+    linear-gradient(155deg, #091B24 0%, #0F2733 100%);
+  border-block: 1px solid #0F2733;
+}
+
+#reform-project .section-header,
+#library .section-header,
+.biography-band .section-header { border-bottom-color: rgba(209, 174, 108, 0.22); }
+
+#reform-project .section-header h2,
+#reform-project .section-more-link,
+#reform-project .section-kicker { color: var(--paper-100); }
+#reform-project .section-kicker,
+#reform-project .section-more-link { color: var(--copper-300); }
+
+#reform-project .atlas-grid { gap: 16px; }
+
+#reform-project .atlas-tile {
+  min-height: 224px;
+  color: var(--ink-800);
+  background: var(--paper-100);
+  border: 1px solid #EBF3F6;
+  border-block-start: 3px solid var(--copper-600);
+  box-shadow: 0 12px 26px rgba(6, 19, 26, 0.22);
+}
+
+#reform-project .atlas-tile:hover,
+#reform-project .atlas-tile:focus-visible {
+  background: #FFFFFF;
+  border-color: var(--copper-500);
+  border-block-start-color: var(--copper-600);
+  box-shadow: 0 18px 34px rgba(6, 19, 26, 0.3);
+}
+
+#reform-project .atlas-tile-top .material-symbols-outlined { color: var(--copper-600); }
+#reform-project .atlas-tile h3 { color: var(--ink-800); }
+#reform-project .atlas-tile p { color: var(--silver); }
+#reform-project .atlas-tile-footer { color: var(--copper-600); }
+#reform-project .atlas-tile-footer .mono { color: var(--copper-600); }
+
+/* ── Library: warm paper band with seven standing 3D books ───────────── */
+#library.band-charcoal,
+:root[data-theme='light'] #library.band-charcoal {
+  color: var(--ink-800);
+  background:
+    radial-gradient(80% 60% at 50% 0%, rgba(255, 255, 255, 0.65), transparent 70%),
+    linear-gradient(180deg, #EBF3F6 0%, #EBF3F6 100%);
+  border-block: 1px solid #D6E2E8;
+}
+
+#library .section-header h2,
+#library .book-card-body h3,
+#library .books-carousel-current h3 { color: var(--ink-800); }
+
+#library .section-kicker,
+#library .section-more-link,
+#library .books-carousel-current a { color: var(--copper-600); }
+
+#library .chip {
+  color: var(--ink-700);
+  background: var(--paper-100);
+  border-color: #D6E2E8;
+}
+
+#library .chip.active {
+  color: var(--paper-100);
+  background: var(--ink-700);
+  border-color: var(--ink-700);
+}
+
+#library .chip:hover:not(.active) {
+  background: #FFFFFF;
+  border-color: var(--copper-600);
+}
+
+#library .books-carousel-arrow {
+  color: var(--ink-700);
+  background: var(--paper-100);
+  border-color: #D6E2E8;
+}
+
+#library .books-carousel-arrow:hover:not(:disabled) {
+  color: var(--paper-100);
+  background: var(--ink-700);
+  border-color: var(--ink-700);
+}
+
+#library .books-carousel-current p { color: var(--silver); }
+
+/* The staggered seven-book shelf */
+.books-shelf-wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.books-shelf {
+  position: relative;
+  padding: 46px clamp(16px, 3vw, 44px) 0;
+  isolation: isolate;
+}
+
+.books-shelf-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(6px, 1.35vw, 20px);
+  min-height: 290px;
+  padding-inline: 4px;
+}
+
+.shelf-book {
+  display: block;
+  flex: 0 1 auto;
+  width: var(--book-width, 136px);
+  height: var(--book-height, 224px);
+  margin-block-start: var(--book-drop, 0px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transform: rotate(var(--book-tilt, 0deg));
+  transform-origin: 50% 100%;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), margin-block-start 240ms ease;
+}
+
+.shelf-book:hover,
+.shelf-book:focus-visible {
+  margin-block-start: calc(var(--book-drop, 0px) - 12px);
+  transform: rotate(0deg) translateY(-4px);
+  outline: none;
+}
+
+.shelf-book.is-current {
+  margin-block-start: calc(var(--book-drop, 0px) - 6px);
+}
+
+.shelf-book-volume {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  filter: drop-shadow(0 16px 16px rgba(9, 27, 36, 0.3));
+}
+
+.shelf-book-cover {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid rgba(9, 27, 36, 0.38);
+  border-radius: 2px 4px 4px 2px;
+  background: linear-gradient(155deg, #0F2733, #091B24);
+  box-shadow: inset 0 0 0 1px rgba(209, 174, 108, 0.12);
+  transform: translateZ(6px);
+}
+
+.shelf-book-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.shelf-book.is-current .shelf-book-cover {
+  box-shadow: inset 0 0 0 1px rgba(209, 174, 108, 0.2), 0 0 0 2px var(--copper-500);
+}
+
+.shelf-book-spine {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -12px;
+  width: 13px;
+  border-radius: 2px 0 0 2px;
+  background: linear-gradient(90deg, #06131A, #7C5E28 45%, #0F2733 100%);
+  border-inline-end: 1px solid rgba(209, 174, 108, 0.35);
+  transform: skewY(-1.5deg);
+}
+
+.shelf-book-spine::after {
+  position: absolute;
+  inset-block: 16% 14%;
+  inset-inline-start: 4px;
+  width: 2px;
+  background: rgba(209, 174, 108, 0.42);
+  content: '';
+}
+
+.shelf-book-pages {
+  position: absolute;
+  inset-block: 3px;
+  inset-inline-end: -8px;
+  width: 9px;
+  border-radius: 0 2px 2px 0;
+  background: repeating-linear-gradient(90deg, #F7FAFB 0 1px, #EBF3F6 1px 2px);
+  box-shadow: inset -1px 0 2px rgba(9, 27, 36, 0.25);
+  transform: skewY(1.2deg);
+}
+
+.shelf-book-top {
+  position: absolute;
+  inset-inline: -1px;
+  inset-block-start: -6px;
+  height: 8px;
+  background: linear-gradient(180deg, #EBF3F6, #D6E2E8);
+  transform: skewX(-42deg);
+  transform-origin: bottom right;
+  opacity: 0.9;
+}
+
+.shelf-book-fallback {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 10px;
+  color: var(--paper-100);
+  font-family: var(--font-editorial, 'Amiri', serif);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.shelf-book-fallback small {
+  color: var(--copper-300);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.books-shelf-plank {
+  position: relative;
+  z-index: 2;
+  height: 16px;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(180deg, #7C5E28 0%, #7C5E28 35%, #0F2733 100%);
+  box-shadow: inset 0 1px 0 rgba(209, 174, 108, 0.4), 0 6px 14px rgba(9, 27, 36, 0.28);
+}
+
+.books-shelf-shadow {
+  height: 20px;
+  background: linear-gradient(180deg, rgba(9, 27, 36, 0.22), transparent);
+  filter: blur(4px);
+}
+
+.books-carousel-caption {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 22px;
+  margin-top: 28px;
+  padding: 20px 24px;
+  background: var(--paper-100);
+  border: 1px solid #EBF3F6;
+  border-radius: var(--radius-md);
+}
+
+.books-carousel-current { text-align: center; }
+
+.books-carousel-current h3 {
+  font-family: var(--font-editorial, 'Amiri', serif);
+  font-size: clamp(19px, 2vw, 24px);
+  line-height: 1.4;
+}
+
+.books-carousel-current h3 a:hover { color: var(--copper-600); }
+
+.shelf-book-year {
+  display: inline-block;
+  margin-top: 4px;
+  color: var(--copper-600);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.books-carousel-current p {
+  max-width: 70ch;
+  margin: 8px auto 0;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* ── Biography ("ستة عقود"): deep ink green ground, ivory sentence & cards ── */
+.biography-band,
+:root[data-theme='light'] .biography-band {
+  color: var(--paper-100);
+  background:
+    radial-gradient(65% 60% at 85% 10%, rgba(22, 59, 75, 0.14), transparent 64%),
+    linear-gradient(160deg, #06131A 0%, #091B24 100%);
+  border-block: 1px solid #0F2733;
+}
+
+.biography-band .section-header h2,
+.biography-band .section-header { color: var(--paper-100); }
+
+.biography-band .section-kicker,
+.biography-band .section-more-link,
+.biography-band .era-range { color: var(--copper-300); }
+
+.biography-band .era-card {
+  color: var(--ink-800);
+  background: var(--paper-100);
+  border: 1px solid #EBF3F6;
+  border-block-start: 3px solid var(--copper-600);
+  box-shadow: 0 12px 26px rgba(6, 19, 26, 0.2);
+}
+
+.biography-band .era-card:hover {
+  background: #FFFFFF;
+  border-color: var(--copper-500);
+}
+
+.biography-band .era-card h3 { color: var(--ink-800); }
+.biography-band .era-card p { color: var(--silver); }
+.biography-band .era-count { color: var(--copper-600); }
+
+/* ── Voices: ivory paper band, full 16:9 video screen, refreshed testimonial ─ */
+.home-voices-band,
+:root[data-theme='light'] .home-voices-band {
+  color: var(--ink-800);
+  background: linear-gradient(180deg, #F7FAFB 0%, #EBF3F6 100%);
+  border-block: 1px solid var(--hairline);
+  padding-block: clamp(64px, 8vw, 104px);
+}
+
+.home-voices-layout {
+  grid-template-columns: 1fr;
+  gap: clamp(44px, 5vw, 72px);
+}
+
+.home-biography-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
+  align-items: center;
+  gap: clamp(26px, 4vw, 56px);
+}
+
+.home-biography-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #D6E2E8;
+  border-radius: var(--radius-md);
+  background: #06131A;
+  box-shadow: 0 20px 44px rgba(9, 27, 36, 0.2);
+}
+
+.home-biography-video img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.home-biography-video::after {
+  inset-block-start: 58%;
+  background: linear-gradient(transparent, rgba(6, 19, 26, 0.78));
+}
+
+.home-biography-play {
+  width: 72px;
+  height: 72px;
+  background: rgba(136, 183, 202, 0.92);
+  color: #06131A;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
+}
+
+.home-biography-video-label {
+  color: var(--copper-300);
+  font-size: 14px;
+}
+
+.home-biography-copy .section-kicker { color: var(--copper-600); }
+.home-biography-copy h2 { color: var(--ink-800); }
+.home-biography-copy p { color: var(--silver); }
+.home-biography-actions .btn-gold {
+  color: var(--paper-100);
+  background: var(--copper-600);
+  border-color: var(--copper-600);
+}
+
+.home-testimonial-feature {
+  min-height: 0;
+  padding: clamp(28px, 4vw, 48px) clamp(24px, 4vw, 56px);
+  border: 1px solid #D6E2E8;
+  border-inline-start: 4px solid var(--copper-600);
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--paper-100), var(--paper-300));
+  box-shadow: 0 10px 30px rgba(9, 27, 36, 0.06);
+}
+
+.home-testimonial-heading h2,
+.home-testimonial-slide blockquote,
+.home-testimonial-slide footer strong { color: var(--ink-800); }
+.home-testimonial-heading .section-kicker,
+.home-testimonial-count { color: var(--copper-600); }
+.home-testimonial-slide blockquote {
+  max-width: 52ch;
+  font-family: var(--font-editorial, 'Amiri', serif);
+  font-size: clamp(18px, 1.7vw, 23px);
+  line-height: 1.85;
+}
+.home-testimonial-mark { color: rgba(22, 59, 75, 0.48); font-family: var(--font-editorial, 'Amiri', serif); }
+.home-testimonial-slide footer span,
+.home-testimonial-foot { color: var(--silver); }
+.home-testimonial-foot a { color: var(--copper-600); }
+
+/* ── Gallery: keep the approved layout, harmonise its warm tones ─────────── */
+.gallery-band,
+:root[data-theme='light'] .gallery-band {
+  color: var(--ink-800);
+  background: linear-gradient(132deg, #EBF3F6 0%, #F7FAFB 55%, #FFFFFF 100%);
+  border-block: 1px solid #D6E2E8;
+}
+
+.gallery-band .section-header h2 { color: var(--ink-800); }
+.gallery-band .section-kicker,
+.gallery-band .section-more-link { color: var(--copper-600); }
+
+/* ── Footer: dark ink green close ────────────────────────────────────────── */
+.site-footer,
+:root[data-theme='light'] .site-footer {
+  color: var(--paper-100);
+  background: linear-gradient(180deg, #091B24 0%, #06131A 100%);
+  border-top: 1px solid rgba(209, 174, 108, 0.28);
+}
+
+.site-footer .footer-brand strong { color: var(--paper-100); }
+.site-footer .footer-links a { color: var(--text-on-brand-muted); border-bottom-color: rgba(209, 174, 108, 0.22); }
+.site-footer .footer-links a:hover { color: var(--copper-300); border-bottom-color: var(--copper-500); }
+
+/* ── Centered floating search window ─────────────────────────────────────── */
+.search-modal-backdrop {
+  background: rgba(6, 19, 26, 0.62);
+}
+
+.search-modal {
+  background: var(--paper-100);
+  color: var(--ink-800);
+  border: 1px solid #D6E2E8;
+  box-shadow: 0 28px 70px rgba(6, 19, 26, 0.4);
+}
+
+.search-modal-heading h2 { color: var(--ink-800); }
+.search-modal-heading .section-kicker { color: var(--copper-600); }
+.search-modal-form {
+  background: var(--paper-200);
+  border-color: #D6E2E8;
+}
+.search-modal-form input { color: var(--ink-800); }
+.search-modal-form button {
+  color: var(--paper-100);
+  background: var(--ink-700);
+}
+.search-modal-result:hover {
+  background: var(--paper-200);
+  border-color: var(--copper-500);
+}
+.search-modal-result > span { color: var(--copper-600); }
+.search-modal-result small { color: var(--silver); }
+.search-modal-all { color: var(--copper-600); }
+
+:root[data-theme='dark'] .search-modal {
+  background: var(--ink-900);
+  color: var(--paper-100);
+  border-color: var(--hairline);
+}
+:root[data-theme='dark'] .search-modal-heading h2,
+:root[data-theme='dark'] .search-modal-result strong,
+:root[data-theme='dark'] .search-modal-form input { color: var(--paper-100); }
+:root[data-theme='dark'] .search-modal-form { background: var(--ink-800); }
+
+/* ── Dark theme: ink green grounds, ivory ink, copper rules ──────────────── */
+:root[data-theme='dark'] .quote-spotlight,
+:root[data-theme='dark'] .quote-spotlight blockquote {
+  color: var(--paper-100);
+  background:
+    radial-gradient(75% 80% at 85% 20%, rgba(136, 183, 202, 0.14), transparent 65%),
+    linear-gradient(160deg, #091B24 0%, #06131A 100%);
+  border-block-color: #0F2733;
+}
+:root[data-theme='dark'] .quote-meta-line,
+:root[data-theme='dark'] .quote-meta-line .source-book { color: var(--text-on-brand-muted); }
+:root[data-theme='dark'] .quote-nav-btn {
+  color: var(--paper-100);
+  background: #091B24;
+  border-color: #0F2733;
+}
+:root[data-theme='dark'] .quote-progress-track { background: #0F2733; }
+
+:root[data-theme='dark'] #reform-project.band-void {
+  color: var(--paper-100);
+  background:
+    radial-gradient(60% 50% at 15% 0%, rgba(136, 183, 202, 0.12), transparent 62%),
+    linear-gradient(155deg, #06131A 0%, #091B24 100%);
+  border-block-color: #0F2733;
+}
+
+:root[data-theme='dark'] #reform-project .atlas-tile,
+:root[data-theme='dark'] .biography-band .era-card {
+  color: var(--paper-100);
+  background: #091B24;
+  border-color: #0F2733;
+  border-block-start-color: var(--copper-500);
+  box-shadow: none;
+}
+
+:root[data-theme='dark'] #reform-project .atlas-tile:hover,
+:root[data-theme='dark'] #reform-project .atlas-tile:focus-visible,
+:root[data-theme='dark'] .biography-band .era-card:hover {
+  background: #0F2733;
+  border-color: var(--copper-500);
+}
+
+:root[data-theme='dark'] #reform-project .atlas-tile h3,
+:root[data-theme='dark'] #reform-project .atlas-tile p,
+:root[data-theme='dark'] #reform-project .atlas-tile-footer,
+:root[data-theme='dark'] .biography-band .era-card h3,
+:root[data-theme='dark'] .biography-band .era-card p,
+:root[data-theme='dark'] .biography-band .era-count { color: var(--paper-100); }
+
+:root[data-theme='dark'] #reform-project .atlas-tile p,
+:root[data-theme='dark'] .biography-band .era-card p { color: var(--text-on-brand-muted); }
+
+:root[data-theme='dark'] #library.band-charcoal {
+  color: var(--paper-100);
+  background: linear-gradient(180deg, #06131A 0%, #06131A 100%);
+  border-block-color: #0F2733;
+}
+
+:root[data-theme='dark'] #library .section-header h2,
+:root[data-theme='dark'] #library .books-carousel-current h3,
+:root[data-theme='dark'] #library .book-card-body h3,
+:root[data-theme='dark'] #library .section-kicker,
+:root[data-theme='dark'] #library .section-more-link,
+:root[data-theme='dark'] #library .books-carousel-current a { color: var(--paper-100); }
+
+:root[data-theme='dark'] #library .chip,
+:root[data-theme='dark'] #library .books-carousel-arrow {
+  color: var(--paper-100);
+  background: #091B24;
+  border-color: #0F2733;
+}
+
+:root[data-theme='dark'] #library .chip.active,
+:root[data-theme='dark'] #library .books-carousel-arrow:hover:not(:disabled) {
+  color: #06131A;
+  background: var(--copper-300);
+  border-color: var(--copper-300);
+}
+
+:root[data-theme='dark'] #library .books-carousel-caption { background: #091B24; border-color: #0F2733; }
+:root[data-theme='dark'] #library .books-carousel-current p { color: var(--text-on-brand-muted); }
+
+:root[data-theme='dark'] .biography-band {
+  color: var(--paper-100);
+  background: linear-gradient(160deg, #06131A 0%, #091B24 100%);
+  border-block-color: #0F2733;
+}
+
+:root[data-theme='dark'] .biography-band .section-header h2 { color: var(--paper-100); }
+
+:root[data-theme='dark'] .home-voices-band {
+  color: var(--paper-100);
+  background: linear-gradient(180deg, #06131A 0%, #091B24 100%);
+  border-block-color: #0F2733;
+}
+
+:root[data-theme='dark'] .home-biography-copy h2,
+:root[data-theme='dark'] .home-testimonial-heading h2,
+:root[data-theme='dark'] .home-testimonial-slide blockquote,
+:root[data-theme='dark'] .home-testimonial-slide footer strong { color: var(--paper-100); }
+
+:root[data-theme='dark'] .home-biography-copy p,
+:root[data-theme='dark'] .home-testimonial-slide footer span,
+:root[data-theme='dark'] .home-testimonial-foot { color: var(--text-on-brand-muted); }
+
+:root[data-theme='dark'] .home-testimonial-feature,
+:root[data-theme='dark'] .books-carousel-caption {
+  background: #091B24;
+  border-color: #0F2733;
+}
+
+:root[data-theme='dark'] .home-biography-actions .btn-gold {
+  color: #06131A;
+  background: var(--copper-300);
+  border-color: var(--copper-300);
+}
+
+:root[data-theme='dark'] .gallery-band {
+  color: var(--paper-100);
+  background: linear-gradient(132deg, #06131A 0%, #091B24 100%);
+  border-block-color: #0F2733;
+}
+:root[data-theme='dark'] .gallery-band .section-header h2 { color: var(--paper-100); }
+
+/* ── Responsive refinements ──────────────────────────────────────────────── */
+@media (max-width: 960px) {
+  .home-biography-feature { grid-template-columns: 1fr; }
+  .books-shelf-row { gap: 8px; }
+  .shelf-book { width: calc(var(--book-width, 136px) * 0.85); height: calc(var(--book-height, 224px) * 0.85); }
+}
+
+@media (max-width: 700px) {
+  .archive-ribbon .ribbon-grid { min-height: 0; }
+  .archive-ribbon .ribbon-stat { min-height: 56px; }
+  .books-shelf {
+    padding-inline: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+  .books-shelf-row {
+    justify-content: flex-start;
+    min-width: max-content;
+    min-height: 220px;
+    gap: 10px;
+  }
+  .shelf-book {
+    width: 86px;
+    height: 152px;
+    scroll-snap-align: center;
+  }
+  .shelf-book-spine { inset-inline-start: -8px; width: 9px; }
+  .shelf-book-pages { inset-inline-end: -5px; width: 6px; }
+  .books-carousel-caption {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 14px 12px;
+  }
+  .home-biography-video { aspect-ratio: 16 / 9; }
+  .home-biography-play { width: 56px; height: 56px; }
+  .home-testimonial-feature { padding: 24px 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shelf-book,
+  .archive-ribbon .ribbon-stat { transition: none; }
+}
