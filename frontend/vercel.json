@@ -1,0 +1,21 @@
+{
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy-Report-Only",
+          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'sha256-OunK3NrF1QjJVrPc2afL2uGOVcvxUH372kVK4JcA3+8='; style-src 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://rached-ghannouchi.onrender.com https://upload.wikimedia.org https://i.ytimg.com https://img.youtube.com; connect-src 'self' https://rached-ghannouchi.onrender.com; frame-src https://www.youtube-nocookie.com https://player.vimeo.com"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    }
+  ]
+}
