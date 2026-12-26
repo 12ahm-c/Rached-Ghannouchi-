@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ObjectId } from 'mongodb';
 import { createMongoArchiveStore } from '../src/repositories/mongo-archive.store.js';
+import { resolveTopicCrossLinks } from '../src/services/cross-link-service.js';
 import { ArchiveDataUnavailableError } from '../src/services/archive-data.js';
 
 function memoryDatabase(records) {
@@ -184,6 +185,67 @@ test('new database collection names supply all content routes and group filters'
   assert.equal((await store.list('testimonials', { page: 1, limit: 20 })).total, 1);
   assert.equal((await store.list('quotes', { page: 1, limit: 20 })).total, 1);
   assert.equal((await store.taxonomy()).categories[0].group, 'thought');
+});
+
+test('indexed related-position selection preserves the previous matching order', async () => {
+  const records = {
+    topics_and_positions: [
+      { _id: 'p1', topic_number: 1, group: 'G1 (1)', title: 'Current' },
+      { _id: 'p2', topic_number: 2, group: 'G2 (1)', title: 'Unrelated' },
+      { _id: 'p3', topic_number: 3, group: 'G1 (1)', title: 'Same group' },
+      { _id: 'p4', topic_number: 4, group: 'G1', title: 'Same cleaned group' },
+      { _id: 'p5', topic_number: 5, group: 'G1 (1)', title: 'Same group later' },
+    ],
+  };
+  const store = createMongoArchiveStore(memoryDatabase(records), ['topics_and_positions']);
+  const detail = await store.getPositionById('p1');
+  assert.deepEqual(detail.related.map((item) => item.id), ['p3', 'p4', 'p5']);
+});
+
+test('complete snapshot responses match the per-topic cross-link baseline', async () => {
+  const records = {
+    topics_and_positions: [
+      { _id: 'p1', topic_number: 1, group: 'political thought (2)', title: 'Democracy', definition: 'Democracy and freedom', related_books: 'Democracy and freedom', full_text: '' },
+      { _id: 'p2', topic_number: 2, group: 'political thought (2)', title: 'Public freedoms', definition: 'Public liberties', related_books: 'Public liberties in Tunisia', full_text: '' },
+    ],
+    books_by_ghannouchi: [
+      { _id: 'b1', book_number: 1, title: 'Democracy and freedom', author: 'Rached Ghannouchi', publication_year: '2011' },
+    ],
+    books_about_ghannouchi: [],
+    articles: [
+      { _id: 'a1', title: 'Public liberties in Tunisia', summary: 'public liberties and democracy', content: 'A longer article about public liberties and democracy.', datePublished: '2014-01-01', sourceUrl: 'https://example.test/article' },
+    ],
+    quotes: [{ _id: 'q1', quote_number: 1, group: 'political thought', title: 'Quote', quote_text: 'A quote about freedom and democracy.' }],
+    timeline: [{ _id: 't1', event_number: 1, date_year: '2000', details: 'A timeline event.' }],
+    achievements: [{ _id: 'ach1', achievement_number: 1, title: 'Achievement', description: 'A documented achievement.' }],
+    testimonials: [{ _id: 'ts1', testimonial_number: 1, person_name: 'Contributor', testimonial_quote: 'A testimonial.' }],
+    video_archive: [{ _id: 'v1', video_number: 1, title: 'Public freedoms lecture', description: 'A lecture about public freedoms.', url: 'https://example.test/video' }],
+    supportive_videos: [],
+  };
+  const collections = Object.keys(records);
+  const optimizedStore = createMongoArchiveStore(memoryDatabase(records), collections);
+  const baselineStore = createMongoArchiveStore(memoryDatabase(records), collections, {
+    crossLinkResolverFactory: (sources) => (topic) => resolveTopicCrossLinks({ topic, ...sources }),
+  });
+  const readPublicSnapshot = async (store) => ({
+    homepage: await store.homepage(),
+    taxonomy: await store.taxonomy(),
+    positions: await store.list('positions', { page: 1, limit: 100, filters: {} }),
+    authoredBooks: await store.list('booksAuthored', { page: 1, limit: 100, filters: {} }),
+    booksAbout: await store.list('booksAbout', { page: 1, limit: 100, filters: {} }),
+    articles: await store.list('articles', { page: 1, limit: 100, filters: {} }),
+    quotes: await store.list('quotes', { page: 1, limit: 100, filters: {} }),
+    timeline: await store.list('timeline', { page: 1, limit: 100, filters: {} }),
+    achievements: await store.list('achievements', { page: 1, limit: 100, filters: {} }),
+    testimonials: await store.list('testimonials', { page: 1, limit: 100, filters: {} }),
+    media: await store.list('media', { page: 1, limit: 100, filters: {} }),
+    positionDetails: await Promise.all(['p1', 'p2'].map((id) => store.getPositionById(id))),
+    bookDetails: await store.getBookById('b1'),
+    articleDetails: await store.getArticleById('a1'),
+    search: await store.search({ q: 'democracy', page: 1, limit: 100 }),
+  });
+
+  assert.deepEqual(await readPublicSnapshot(optimizedStore), await readPublicSnapshot(baselineStore));
 });
 
 test('media category filters match category fields alongside the media record type', async () => {

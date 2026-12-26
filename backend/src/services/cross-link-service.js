@@ -59,6 +59,7 @@ function buildBookIndex(books = []) {
       normTitle,
       shortTitle,
       words,
+      wordSet: new Set(words),
       year: book.publicationYear || '',
       coverImage: book.coverImage || '',
       kind: book.type || 'authoredBook',
@@ -73,6 +74,7 @@ export function matchBookReference(referenceText, bookIndex) {
 
   // 1. Exact or substring match against full title or part before colon
   const refPrefix = normalizeArabic(raw.split(':')[0] || raw);
+  const refWords = normRef.split(' ').filter((w) => w.length >= 3).map(stripAlPrefix);
   let best = null;
   let bestScore = 0;
 
@@ -90,10 +92,8 @@ export function matchBookReference(referenceText, bookIndex) {
       score = 76;
     } else {
       // Token overlap (strip "ال" prefix)
-      const refWords = normRef.split(' ').filter((w) => w.length >= 3).map(stripAlPrefix);
       if (refWords.length >= 2) {
-        const bookSet = new Set(book.words);
-        const hits = refWords.filter((w) => bookSet.has(w)).length;
+        const hits = refWords.filter((w) => book.wordSet.has(w)).length;
         const ratio = hits / refWords.length;
         if (hits >= 2 && ratio >= 0.7) {
           score = 60 + ratio * 20;
@@ -172,8 +172,9 @@ export function resolveTopicCrossLinks({
   booksBy = [],
   articles = [],
   videos = [],
+  indexes = null,
 }) {
-  const bookIndex = buildBookIndex(booksBy);
+  const bookIndex = indexes?.bookIndex || buildBookIndex(booksBy);
   const topicTitle = topic.displayTitle || topic.title || '';
 
   // 1. Resolve related books listed in the topic
@@ -191,7 +192,7 @@ export function resolveTopicCrossLinks({
   });
 
   // 2. Match explicit article mentions AND discover related real articles from MongoDB
-  const articleIndex = buildContentIndex(
+  const articleIndex = indexes?.articleIndex || buildContentIndex(
     articles,
     (a) => a.displayTitle || a.titleText || '',
     (a) => `${a.cleanSummary || ''} ${a.cleanContent || ''}`,
@@ -223,7 +224,7 @@ export function resolveTopicCrossLinks({
   const relatedArticles = findRelatedFromIndex(topicTitle, topicContextText, articleIndex, 5);
 
   // 3. Match explicit lecture mentions AND discover related real videos from MongoDB
-  const videoIndex = buildContentIndex(
+  const videoIndex = indexes?.videoIndex || buildContentIndex(
     videos,
     (v) => v.displayTitle || v.title || '',
     (v) => `${v.description || ''} ${v.summary || ''} ${v.occasion || ''}`,
@@ -260,4 +261,38 @@ export function resolveTopicCrossLinks({
     explicitLectureLinks,
     relatedVideos,
   };
+}
+
+export function createTopicCrossLinkResolver({ booksBy = [], articles = [], videos = [] } = {}) {
+  const indexes = {
+    bookIndex: buildBookIndex(booksBy),
+    articleIndex: buildContentIndex(
+      articles,
+      (a) => a.displayTitle || a.titleText || '',
+      (a) => `${a.cleanSummary || ''} ${a.cleanContent || ''}`,
+      (a) => ({
+        id: a.id,
+        title: a.displayTitle || a.titleText || '',
+        date: a.isoDate || '',
+        sourceName: a.sourceName || '',
+        readingMinutes: a.readingMinutes || 0,
+        href: `/articles/${encodeURIComponent(a.id)}`,
+      }),
+    ),
+    videoIndex: buildContentIndex(
+      videos,
+      (v) => v.displayTitle || v.title || '',
+      (v) => `${v.description || ''} ${v.summary || ''} ${v.occasion || ''}`,
+      (v) => ({
+        id: v.id,
+        title: v.displayTitle || v.title || '',
+        date: v.date || v.year || '',
+        category: v.cleanCategory || v.cleanSection || v.category || '',
+        url: v.url || '',
+        href: `/media?q=${encodeURIComponent((v.displayTitle || v.title || '').slice(0, 50))}`,
+      }),
+    ),
+  };
+
+  return (topic) => resolveTopicCrossLinks({ topic, indexes });
 }
