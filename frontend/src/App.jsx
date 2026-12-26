@@ -3933,8 +3933,11 @@ function Shell() {
   }, [location.pathname, location.hash]);
 
   useEffect(() => {
-    prefetchAllArchiveData();
-  }, []);
+    const skipPageKeys = currentPage?.key === 'media'
+      ? ['media', 'gallery']
+      : [currentPage?.key].filter(Boolean);
+    prefetchAllArchiveData({ skipPageKeys });
+  }, [currentPage]);
 
   const byKey = (key) => pages.find((p) => p.key === key);
 

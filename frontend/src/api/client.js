@@ -3,7 +3,8 @@ export const API_BASE_URL = configuredBase.replace(/\/$/, '');
 export const API_ORIGIN = API_BASE_URL.replace(/\/api\/v1$/, '');
 
 const CACHE_PREFIX = 'rg_archive_v2:';
-const CACHE_TTL_MS = 5 * 60 * 1000; // Fresh for 5 minutes; still served immediately when stale while revalidating
+const CACHE_TTL_MS = 5 * 60 * 1000;
+const CACHE_MAX_STALE_MS = 15 * 60 * 1000;
 const memoryCache = new Map();
 const inFlightRequests = new Map();
 
@@ -47,7 +48,15 @@ function writeCache(key, value) {
 export function getCachedEntry(key) {
   const hit = memoryCache.get(key) || readLocalCache(key);
   if (!hit) return null;
-  return { value: hit.value, isFresh: Date.now() - hit.ts < CACHE_TTL_MS };
+  const ageMs = Date.now() - hit.ts;
+  if (ageMs >= CACHE_MAX_STALE_MS) {
+    memoryCache.delete(key);
+    if (hasStorage()) {
+      try { window.localStorage.removeItem(CACHE_PREFIX + key); } catch { /* Storage can be disabled by the browser. */ }
+    }
+    return null;
+  }
+  return { value: hit.value, isFresh: ageMs < CACHE_TTL_MS, ageMs };
 }
 
 export function getCachedValue(key) {
@@ -224,31 +233,36 @@ export function searchArchive({ q, lang = 'ar', page = 1, limit = 20, signal }) 
 }
 
 let prefetchedOnce = false;
-export function prefetchAllArchiveData() {
+export function prefetchAllArchiveData({ skipPageKeys = [] } = {}) {
   if (prefetchedOnce) return;
   prefetchedOnce = true;
   const tasks = [
-    () => (getCachedEntry('taxonomy')?.isFresh ? null : getTaxonomy()),
-    () => (getCachedEntry(pageCacheKey('books', { page: 1, limit: 100 }))?.isFresh ? null : getPageContent('books', { page: 1, limit: 100 })),
-    () => (getCachedEntry(pageCacheKey('articles', { page: 1, limit: 24 }))?.isFresh ? null : getPageContent('articles', { page: 1, limit: 24 })),
-    () => (getCachedEntry(pageCacheKey('positions', { page: 1, limit: 24 }))?.isFresh ? null : getPageContent('positions', { page: 1, limit: 24 })),
-    () => (getCachedEntry(pageCacheKey('quotes', { page: 1, limit: 24 }))?.isFresh ? null : getPageContent('quotes', { page: 1, limit: 24 })),
-    () => (getCachedEntry(pageCacheKey('biography', { page: 1, limit: 100 }))?.isFresh ? null : getPageContent('biography', { page: 1, limit: 100 })),
-    () => (getCachedEntry(pageCacheKey('testimonials', { page: 1, limit: 100 }))?.isFresh ? null : getPageContent('testimonials', { page: 1, limit: 100 })),
-    () => (getCachedEntry(pageCacheKey('achievements', { page: 1, limit: 100 }))?.isFresh ? null : getPageContent('achievements', { page: 1, limit: 100 })),
-    () => (getCachedEntry(pageCacheKey('media', { page: 1, limit: 24 }))?.isFresh ? null : getPageContent('media', { page: 1, limit: 24 })),
-    () => (getCachedEntry(pageCacheKey('gallery', { page: 1, limit: 24 }))?.isFresh ? null : getGallery({ page: 1, limit: 24 })),
+    ['taxonomy', 1, () => (getCachedEntry('taxonomy')?.isFresh ? null : getTaxonomy())],
+    ['books', 2, () => (getCachedEntry(pageCacheKey('books', { page: 1, limit: 100 }))?.isFresh ? null : getPageContent('books', { page: 1, limit: 100 }))],
+    ['articles', 1, () => (getCachedEntry(pageCacheKey('articles', { page: 1, limit: 24 }))?.isFresh ? null : getPageContent('articles', { page: 1, limit: 24 }))],
+    ['positions', 1, () => (getCachedEntry(pageCacheKey('positions', { page: 1, limit: 24 }))?.isFresh ? null : getPageContent('positions', { page: 1, limit: 24 }))],
+    ['quotes', 1, () => (getCachedEntry(pageCacheKey('quotes', { page: 1, limit: 24 }))?.isFresh ? null : getPageContent('quotes', { page: 1, limit: 24 }))],
+    ['biography', 1, () => (getCachedEntry(pageCacheKey('biography', { page: 1, limit: 100 }))?.isFresh ? null : getPageContent('biography', { page: 1, limit: 100 }))],
+    ['testimonials', 1, () => (getCachedEntry(pageCacheKey('testimonials', { page: 1, limit: 100 }))?.isFresh ? null : getPageContent('testimonials', { page: 1, limit: 100 }))],
+    ['achievements', 1, () => (getCachedEntry(pageCacheKey('achievements', { page: 1, limit: 100 }))?.isFresh ? null : getPageContent('achievements', { page: 1, limit: 100 }))],
+    ['media', 1, () => (getCachedEntry(pageCacheKey('media', { page: 1, limit: 24 }))?.isFresh ? null : getPageContent('media', { page: 1, limit: 24 }))],
+    ['gallery', 1, () => (getCachedEntry(pageCacheKey('gallery', { page: 1, limit: 24 }))?.isFresh ? null : getGallery({ page: 1, limit: 24 }))],
   ];
+  const skip = new Set(skipPageKeys);
 
-  // Quietly warm caches in small batches without blocking first paint
+  // Warm independent page caches in bounded batches without blocking first paint
   const run = async () => {
-    for (const task of tasks) {
-      try {
-        const res = task();
-        if (res && typeof res.then === 'function') await res;
-      } catch {
-        // Ignore prefetch errors; normal navigation will retry
+    const pendingTasks = tasks.filter(([key]) => !skip.has(key));
+    let start = 0;
+    while (start < pendingTasks.length) {
+      const batch = [];
+      let requestWeight = 0;
+      while (start < pendingTasks.length && requestWeight + pendingTasks[start][1] <= 2) {
+        batch.push(pendingTasks[start]);
+        requestWeight += pendingTasks[start][1];
+        start += 1;
       }
+      await Promise.allSettled(batch.map(([, , task]) => task()));
     }
   };
   if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {

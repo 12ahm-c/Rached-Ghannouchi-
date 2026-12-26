@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ApiError, getPageContent, getTaxonomy, searchArchive } from '../src/api/client.js';
+import { ApiError, getCachedEntry, getPageContent, getTaxonomy, prefetchAllArchiveData, searchArchive } from '../src/api/client.js';
 
 function mockFetch(handler) {
   const originalFetch = globalThis.fetch;
@@ -119,6 +119,47 @@ test('page client preserves API error codes for unavailable data', async () => {
       return true;
     });
   } finally {
+    restore();
+  }
+});
+
+test('local API cache stops serving entries older than its maximum stale window', async () => {
+  const originalNow = Date.now;
+  const restore = mockFetch(async () => success({ categories: [], tags: [] }));
+  try {
+    Date.now = () => 1_000;
+    await getTaxonomy();
+    Date.now = () => 16 * 60 * 1000 + 1_000;
+    assert.equal(getCachedEntry('taxonomy'), null);
+  } finally {
+    Date.now = originalNow;
+    restore();
+  }
+});
+
+test('idle prefetch skips the active page and caps background requests at two', async () => {
+  const originalWindow = globalThis.window;
+  let active = 0;
+  let maxActive = 0;
+  const requestedPaths = [];
+  const restore = mockFetch(async (url) => {
+    const path = new URL(url).pathname;
+    requestedPaths.push(path);
+    active += 1;
+    maxActive = Math.max(maxActive, active);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    active -= 1;
+    return success([], { page: 1, limit: 100, total: 0, totalPages: 0 });
+  });
+  globalThis.window = { requestIdleCallback(callback) { callback(); return 1; } };
+  try {
+    prefetchAllArchiveData({ skipPageKeys: ['quotes'] });
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    assert.equal(maxActive <= 2, true);
+    assert.equal(requestedPaths.some((path) => path.includes('/books/')), true);
+    assert.equal(requestedPaths.includes('/api/v1/quotes'), false);
+  } finally {
+    globalThis.window = originalWindow;
     restore();
   }
 });

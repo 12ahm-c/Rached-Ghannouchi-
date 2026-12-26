@@ -3,6 +3,7 @@ import { createApp } from './app.js';
 import { getDatabaseConfig } from './database/config.js';
 import { connectDatabase } from './database/connect.js';
 import { createMongoArchiveStore } from './repositories/mongo-archive.store.js';
+import { performance } from 'node:perf_hooks';
 
 const port = Number.parseInt(process.env.PORT || '3001', 10);
 const host = process.env.HOST || '127.0.0.1';
@@ -26,8 +27,9 @@ if (trustedProxyIps.includes('*')) {
 }
 
 const { uri, databaseName } = getDatabaseConfig();
-const { client, database } = await connectDatabase({ uri, databaseName });
+const { client, database, timings: databaseTimings } = await connectDatabase({ uri, databaseName });
 let collectionNames;
+const collectionDiscoveryStartedAt = performance.now();
 try {
   collectionNames = await database.listCollections({}, { nameOnly: true }).toArray();
 } catch {
@@ -35,13 +37,22 @@ try {
   console.error('MongoDB connected, but collection discovery failed. Check database read permissions.');
   process.exit(1);
 }
+console.info(JSON.stringify({
+  event: 'database_startup_ready',
+  mongoConnectMs: Number(databaseTimings.connectMs.toFixed(1)),
+  mongoPingMs: Number(databaseTimings.pingMs.toFixed(1)),
+  collectionDiscoveryMs: Number((performance.now() - collectionDiscoveryStartedAt).toFixed(1)),
+}));
 const contentStore = createMongoArchiveStore(database, collectionNames.map(({ name }) => name));
 const app = createApp({ allowedOrigins, contentStore, trustedProxyIps });
 const server = app.listen(port, host, () => {
   console.log(`Archive API connected to ${databaseName} and listening on port ${port}`);
   contentStore.warmUp()
     .then(() => console.log('Archive snapshot cache warmed in memory.'))
-    .catch(() => console.warn('Initial cache warm-up deferred until first request.'));
+    .catch((error) => console.warn(JSON.stringify({
+      event: 'initial_snapshot_warmup_deferred',
+      errorName: error?.name || 'Error',
+    })));
 });
 
 let isClosing = false;
