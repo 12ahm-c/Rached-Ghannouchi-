@@ -3,7 +3,7 @@ import { performance } from 'node:perf_hooks';
 import { ArchiveDataUnavailableError } from '../services/archive-data.js';
 import { enrichArchiveRecord, mapTimelineEra } from '../services/record-enricher.js';
 import { getFeaturedPhotos, loadGalleryItems } from '../services/gallery-service.js';
-import { resolveTopicCrossLinks } from '../services/cross-link-service.js';
+import { createTopicCrossLinkResolver } from '../services/cross-link-service.js';
 import { classifyMedia } from '../services/media-classification.js';
 
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -181,6 +181,41 @@ function interleaveQuotes(quotes) {
   return rotating.length > 0 ? rotating : quotes;
 }
 
+function createRelatedRecordSelector(records, keySelectors, limit = 6) {
+  const indexesByKey = keySelectors.map(() => new Map());
+  for (let index = 0; index < records.length; index += 1) {
+    for (let selectorIndex = 0; selectorIndex < keySelectors.length; selectorIndex += 1) {
+      const key = keySelectors[selectorIndex](records[index]);
+      const buckets = indexesByKey[selectorIndex];
+      if (!buckets.has(key)) buckets.set(key, []);
+      buckets.get(key).push(index);
+    }
+  }
+
+  return (record, recordIndex) => {
+    const lists = keySelectors.map((selector, index) => indexesByKey[index].get(selector(record)) || []);
+    const offsets = lists.map(() => 0);
+    const related = [];
+    let lastIndex = -1;
+
+    while (related.length < limit) {
+      let nextIndex = Number.POSITIVE_INFINITY;
+      for (let index = 0; index < lists.length; index += 1) {
+        const candidate = lists[index][offsets[index]];
+        if (candidate !== undefined && candidate < nextIndex) nextIndex = candidate;
+      }
+      if (!Number.isFinite(nextIndex)) break;
+      for (let index = 0; index < lists.length; index += 1) {
+        if (lists[index][offsets[index]] === nextIndex) offsets[index] += 1;
+      }
+      if (nextIndex === lastIndex) continue;
+      lastIndex = nextIndex;
+      if (nextIndex !== recordIndex && records[nextIndex].id !== record.id) related.push(records[nextIndex]);
+    }
+    return related;
+  };
+}
+
 function stripHeavyArticleFields(item) {
   const { cleanContent, blocks, content, ...rest } = item;
   void cleanContent; void blocks; void content;
@@ -202,10 +237,12 @@ export function createMongoArchiveStore(database, availableCollections, {
   cacheTtlMs = DEFAULT_CACHE_TTL_MS,
   staleWhileRevalidateMs = 60_000,
   refreshRetryMs = 30_000,
+  crossLinkResolverFactory = createTopicCrossLinkResolver,
 } = {}) {
   if (![cacheTtlMs, staleWhileRevalidateMs, refreshRetryMs].every((value) => Number.isFinite(value) && value >= 0)) {
     throw new TypeError('Snapshot cache durations must be non-negative finite numbers.');
   }
+  if (typeof crossLinkResolverFactory !== 'function') throw new TypeError('crossLinkResolverFactory must be a function.');
   const present = new Set(availableCollections);
   const choose = (...names) => names.find((name) => present.has(name));
   const requireCollection = (...names) => {
@@ -278,6 +315,8 @@ export function createMongoArchiveStore(database, availableCollections, {
     const mongoReadMs = performance.now() - buildStartedAt;
     snapshotBuildPhase = 'transform';
     const transformStartedAt = performance.now();
+    const transformStages = {};
+    let stageStartedAt = performance.now();
 
     const booksByRawFiltered = booksByCol === 'books'
       ? booksByRaw.filter((d) => /الغنوشي/i.test(String(d.author || '')))
@@ -329,6 +368,8 @@ export function createMongoArchiveStore(database, availableCollections, {
       { orderKeys: ['video_number'] },
     );
     const allMedia = [...videoArchive, ...supportiveVideos, ...legacyVideos];
+    transformStages.recordConversionMs = Number((performance.now() - stageStartedAt).toFixed(1));
+    stageStartedAt = performance.now();
 
     // Pre-compute thought axes & timeline eras
     const axesMap = new Map();
@@ -398,6 +439,8 @@ export function createMongoArchiveStore(database, availableCollections, {
       achievementsHighlights: achievements.slice(0, 6),
       featuredPhotos,
     };
+    transformStages.homepageMs = Number((performance.now() - stageStartedAt).toFixed(1));
+    stageStartedAt = performance.now();
 
     // Pre-compute taxonomy
     let taxonomyPayload;
@@ -434,14 +477,23 @@ export function createMongoArchiveStore(database, availableCollections, {
         timelineEras: ERA_ORDER,
       };
     }
+    transformStages.taxonomyMs = Number((performance.now() - stageStartedAt).toFixed(1));
+    stageStartedAt = performance.now();
 
     // Pre-resolve position detail cross-links & backlinks from books
     const positionDetails = new Map();
     const bookBacklinks = new Map();
+    const relatedPositionRecords = createRelatedRecordSelector(positions, [
+      (item) => item.group,
+      (item) => item.cleanGroup,
+    ]);
+    const resolveCrossLinks = positions.length > 0 && positionsCol === 'topics_and_positions'
+      ? crossLinkResolverFactory({ booksBy: booksAuthored, articles, videos: allMedia })
+      : null;
     for (let i = 0; i < positions.length; i += 1) {
       const item = positions[i];
-      const links = positionsCol === 'topics_and_positions'
-        ? resolveTopicCrossLinks({ topic: item, booksBy: booksAuthored, articles, videos: allMedia })
+      const links = resolveCrossLinks
+        ? resolveCrossLinks(item)
         : { relatedBookLinks: [], explicitArticleLinks: [], relatedArticles: [], explicitLectureLinks: [], relatedVideos: [] };
 
       for (const bl of links.relatedBookLinks) {
@@ -461,9 +513,7 @@ export function createMongoArchiveStore(database, availableCollections, {
 
       const prev = i > 0 ? { id: positions[i - 1].id, title: positions[i - 1].displayTitle || positions[i - 1].title, group: positions[i - 1].cleanGroup || positions[i - 1].group } : null;
       const next = i < positions.length - 1 ? { id: positions[i + 1].id, title: positions[i + 1].displayTitle || positions[i + 1].title, group: positions[i + 1].cleanGroup || positions[i + 1].group } : null;
-      const related = positions
-        .filter((other) => other.id !== item.id && (other.group === item.group || other.cleanGroup === item.cleanGroup))
-        .slice(0, 6)
+      const related = relatedPositionRecords(item, i)
         .map((other) => ({
           id: other.id,
           title: other.displayTitle || other.title,
@@ -473,6 +523,8 @@ export function createMongoArchiveStore(database, availableCollections, {
 
       positionDetails.set(item.id, { item: { ...item, ...links }, prev, next, related });
     }
+    transformStages.crossLinksMs = Number((performance.now() - stageStartedAt).toFixed(1));
+    stageStartedAt = performance.now();
 
     // Pre-build book details map
     const bookDetails = new Map();
@@ -507,11 +559,13 @@ export function createMongoArchiveStore(database, availableCollections, {
       sourceName: other.sourceName,
       readingMinutes: other.readingMinutes,
     });
+    const relatedArticleRecords = createRelatedRecordSelector(articles, [
+      (item) => item.categoryId,
+      (item) => item.year,
+    ]);
     for (let i = 0; i < articles.length; i += 1) {
       const item = articles[i];
-      const related = articles
-        .filter((other) => other.id !== item.id && (other.categoryId === item.categoryId || other.year === item.year))
-        .slice(0, 6)
+      const related = relatedArticleRecords(item, i)
         .map(compactArticle);
       articleDetails.set(item.id, {
         item: {
@@ -534,6 +588,8 @@ export function createMongoArchiveStore(database, availableCollections, {
         related,
       });
     }
+    transformStages.detailMapsMs = Number((performance.now() - stageStartedAt).toFixed(1));
+    stageStartedAt = performance.now();
 
     // Build searchable array once
     const searchPool = [
@@ -547,6 +603,7 @@ export function createMongoArchiveStore(database, availableCollections, {
       ...testimonials,
       ...allMedia,
     ];
+    transformStages.searchPoolMs = Number((performance.now() - stageStartedAt).toFixed(1));
 
     const snapshotData = {
       booksAuthored,
@@ -574,6 +631,7 @@ export function createMongoArchiveStore(database, availableCollections, {
       mongoReadMs: Number(mongoReadMs.toFixed(1)),
       transformMs: Number((performance.now() - transformStartedAt).toFixed(1)),
       buildMs: Number((performance.now() - buildStartedAt).toFixed(1)),
+      transformStages,
       collectionReads: { ...collectionReads },
     };
     snapshotBuildPhase = 'complete';
