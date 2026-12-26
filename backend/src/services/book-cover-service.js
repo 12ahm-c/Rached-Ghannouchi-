@@ -58,9 +58,27 @@ export function getBookCoverPath(bookNumber) {
   return resolved;
 }
 
+export function getBookCoverWebpPath(bookNumber) {
+  const originalPath = getBookCoverPath(bookNumber);
+  if (!originalPath) return null;
+  const optimizedDir = path.join(BOOK_COVERS_DIR, 'optimized');
+  const resolved = path.resolve(optimizedDir, `${path.basename(originalPath)}.webp`);
+  if (!resolved.startsWith(optimizedDir + path.sep)) return null;
+  if (!fs.existsSync(resolved)) return null;
+  return resolved;
+}
+
+export function getBookCoverVersion(bookNumber) {
+  const originalPath = getBookCoverPath(bookNumber);
+  if (!originalPath) return null;
+  const webpPath = getBookCoverWebpPath(bookNumber);
+  const originalMtime = fs.statSync(originalPath).mtimeMs;
+  const webpMtime = webpPath ? fs.statSync(webpPath).mtimeMs : 0;
+  return Math.trunc(Math.max(originalMtime, webpMtime));
+}
+
 export function getBookCoverUrl(bookNumber) {
-  const coverPath = getBookCoverPath(bookNumber);
-  if (!coverPath) return '';
-  const version = Math.trunc(fs.statSync(coverPath).mtimeMs);
+  const version = getBookCoverVersion(bookNumber);
+  if (version === null) return '';
   return `/api/v1/books/covers/${Number.parseInt(String(bookNumber), 10)}?v=${version}`;
 }

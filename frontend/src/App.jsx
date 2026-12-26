@@ -17,13 +17,13 @@ import {
 } from './api/client.js';
 import { pages } from './pages.js';
 import { adaptArchiveRecord } from './archive-view.js';
-import homePortraitArchivePhoto from './assets/home-portrait-archive.jpg';
-import writtenWorksCollage from './assets/written-works-collage.jpg';
-import writtenWorksCollageMobile from './assets/written-works-collage-mobile.jpg';
-import homePortraitImage from './assets/home-portrait-office-crop.png';
-import bioFormationArchiveImage from './assets/bio-era-formation.jpg';
-import bioExileArchiveImage from './assets/bio-era-exile.jpg';
-import bioReturnArchiveImage from './assets/bio-era-return.jpg';
+import homePortraitArchivePhoto from './assets/optimized/home-portrait-archive.webp';
+import writtenWorksCollage from './assets/optimized/written-works-collage.webp';
+import writtenWorksCollageMobile from './assets/optimized/written-works-collage-mobile.webp';
+import homePortraitImage from './assets/optimized/home-portrait-office-crop.webp';
+import bioFormationArchiveImage from './assets/optimized/bio-era-formation.webp';
+import bioExileArchiveImage from './assets/optimized/bio-era-exile.webp';
+import bioReturnArchiveImage from './assets/optimized/bio-era-return.webp';
 import approvedYouTubeVideos from '../../approved_youtube_videos.json';
 import bookAboutLinks from '../../book_about_links.json';
 
@@ -1369,12 +1369,20 @@ function Home({ lang, t }) {
   const visibleShelfBooks = shelfBooks;
   const featuredBook = shelfBooks[selectedBookIndex] || null;
   const featuredBookView = featuredBook ? adaptArchiveRecord(featuredBook, lang, 'books') : null;
+  const userInitiatedFeaturedBookChangeRef = useRef(false);
+  const selectFeaturedBook = (nextIndex) => {
+    userInitiatedFeaturedBookChangeRef.current = true;
+    setFeaturedBookIndex(nextIndex);
+  };
   const moveFeaturedBook = (direction) => {
-    if (shelfBooks.length > 1) setFeaturedBookIndex((current) => (current + direction + shelfBooks.length) % shelfBooks.length);
+    if (shelfBooks.length > 1) selectFeaturedBook((current) => (current + direction + shelfBooks.length) % shelfBooks.length);
   };
   useEffect(() => {
     if (previousSelectedBookIndexRef.current === selectedBookIndex) return;
     previousSelectedBookIndexRef.current = selectedBookIndex;
+    const userInitiatedChange = userInitiatedFeaturedBookChangeRef.current;
+    userInitiatedFeaturedBookChangeRef.current = false;
+    if (!userInitiatedChange) return;
     if (window.matchMedia('(max-width: 760px)').matches) return;
     bookShelfRef.current?.querySelector('.home-book-cover.active')?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
   }, [selectedBookIndex]);
@@ -1393,7 +1401,7 @@ function Home({ lang, t }) {
           </div>
           <div className="home-hero-portrait-col">
             <figure className="home-hero-portrait">
-              <img src={homePortraitArchivePhoto} alt={lang === 'ar' ? 'صورة أرشيفية للشيخ راشد الغنوشي' : 'Archival portrait of Sheikh Rached Ghannouchi'} />
+              <img src={homePortraitArchivePhoto} alt={lang === 'ar' ? 'صورة أرشيفية للشيخ راشد الغنوشي' : 'Archival portrait of Sheikh Rached Ghannouchi'} loading="eager" fetchPriority="high" decoding="async" />
               <figcaption>
                 {heroQuote && <blockquote>«{heroQuote}»</blockquote>}
                 <div className="home-hero-portrait-role">
@@ -1520,7 +1528,7 @@ function Home({ lang, t }) {
                     const previousBook = shelfBooks.length > 1 && bookIndex === (selectedBookIndex - 1 + shelfBooks.length) % shelfBooks.length;
                     const nextBook = shelfBooks.length > 1 && bookIndex === (selectedBookIndex + 1) % shelfBooks.length;
                     const neighbor = previousBook || nextBook;
-                    return <button type="button" className={`home-book-cover${active ? ' active' : ''}${neighbor ? ' is-neighbor' : ''}${previousBook ? ' is-previous' : ''}${nextBook ? ' is-next' : ''}`} key={book.id || view.title} onClick={() => setFeaturedBookIndex(bookIndex)} aria-label={view.title} aria-pressed={active}>
+                    return <button type="button" className={`home-book-cover${active ? ' active' : ''}${neighbor ? ' is-neighbor' : ''}${previousBook ? ' is-previous' : ''}${nextBook ? ' is-next' : ''}`} key={book.id || view.title} onClick={() => { if (!active) selectFeaturedBook(bookIndex); }} aria-label={view.title} aria-pressed={active}>
                       {image ? <img src={image} alt={view.imageAlt || view.title} loading="lazy" /> : <span className="home-book-cover-fallback">{view.title}</span>}
                       {view.year && <small>{view.year}</small>}
                     </button>;
@@ -1670,7 +1678,7 @@ function PageHero({ page, lang, subtitle, count, backgroundImages = [], backgrou
       {backgroundImages.length > 0 && (
         <div className="page-hero-media-backdrop" aria-hidden="true">
           <div className="page-hero-media-collage">
-            {backgroundImages.map((image, index) => <img key={`${image.videoId || image.id || image.thumbnailUrl || image.url}-${index}`} src={resolveAssetUrl(image.thumbnailUrl || image.url)} alt="" loading={index < 6 ? 'eager' : 'lazy'} />)}
+            {backgroundImages.map((image, index) => <img key={`${image.videoId || image.id || image.thumbnailUrl || image.url}-${index}`} src={resolveAssetUrl(image.thumbnailUrl || image.url)} alt="" loading={index < 6 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : 'auto'} decoding="async" />)}
           </div>
         </div>
       )}
@@ -1764,9 +1772,11 @@ function AboutSitePage({ page, lang }) {
                   src={resolveAssetUrl(featuredPhoto.url)}
                   alt={featuredPhoto.description || featuredPhoto.title || (isAr ? 'من ذاكرة الأرشيف' : 'From the archive')}
                   loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
                 />
               ) : (
-                <img src={homePortraitImage} alt={isAr ? 'راشد الغنوشي' : 'Rached Ghannouchi'} loading="eager" />
+                <img src={homePortraitImage} alt={isAr ? 'راشد الغنوشي' : 'Rached Ghannouchi'} loading="eager" fetchPriority="high" decoding="async" />
               )}
               <figcaption>
                 <strong>{isAr ? 'راشد الغنوشي' : 'Rached Ghannouchi'}</strong>
@@ -1961,7 +1971,7 @@ function BiographyPage({ page, lang, t }) {
 
           <div className="bio-triptych-grid">
             <figure className="bio-trip-card bio-trip-side">
-              <img src={bioFormationArchiveImage} alt={isAr ? 'راشد الغنوشي في فترة الدراسة الجامعية، صورة أرشيفية من ستينيات القرن العشرين' : 'Archival photograph of Rached Ghannouchi during his university years in the 1960s'} />
+              <img src={bioFormationArchiveImage} alt={isAr ? 'راشد الغنوشي في فترة الدراسة الجامعية، صورة أرشيفية من ستينيات القرن العشرين' : 'Archival photograph of Rached Ghannouchi during his university years in the 1960s'} loading="lazy" decoding="async" />
               <figcaption>
                 <strong>{isAr ? 'التكوين الفلسفي' : 'Philosophical formation'}</strong>
                 <span>1941–1968</span>
@@ -1969,7 +1979,7 @@ function BiographyPage({ page, lang, t }) {
             </figure>
 
             <figure className="bio-trip-card bio-trip-center">
-              <img src={bioExileArchiveImage} alt={isAr ? 'صورة أرشيفية للشيخ راشد الغنوشي في فترة التأسيس والمنفى' : 'Archival photograph of Sheikh Rached Ghannouchi during the movement-building and exile years'} />
+              <img src={bioExileArchiveImage} alt={isAr ? 'صورة أرشيفية للشيخ راشد الغنوشي في فترة التأسيس والمنفى' : 'Archival photograph of Sheikh Rached Ghannouchi during the movement-building and exile years'} loading="lazy" decoding="async" />
               <figcaption>
                 <strong>{isAr ? 'التأسيس والمنفى' : 'Movement and exile'}</strong>
                 <span>1969–2010</span>
@@ -1977,7 +1987,7 @@ function BiographyPage({ page, lang, t }) {
             </figure>
 
             <figure className="bio-trip-card bio-trip-side">
-              <img src={bioReturnArchiveImage} alt={isAr ? 'صورة أرشيفية لعودة حركة النهضة إلى الساحة السياسية عام 2011' : 'Archival photograph of the Ennahda movement returning to Tunisia’s political scene in 2011'} />
+              <img src={bioReturnArchiveImage} alt={isAr ? 'صورة أرشيفية لعودة حركة النهضة إلى الساحة السياسية عام 2011' : 'Archival photograph of the Ennahda movement returning to Tunisia’s political scene in 2011'} loading="lazy" decoding="async" />
               <figcaption>
                 <strong>{isAr ? 'العودة والتوافق' : 'Return & consensus'}</strong>
                 <span>2011–2018</span>
@@ -3972,7 +3982,7 @@ function Shell() {
                 <Link to="/testimonials">{lang === 'ar' ? 'قالوا عنه' : 'Testimonials'}</Link>
               </div>
               <div className="footer-col">
-                <h3>{lang === 'ar' ? 'الأرشيف' : 'Archive'}</h3>
+                <h3>{lang === 'ar' ? 'راشد الغنوشي' : 'Rached Ghannouchi'}</h3>
                 <Link to="/quotes">{lang === 'ar' ? 'الاقتباسات' : 'Quotations'}</Link>
                 <Link to="/achievements">{lang === 'ar' ? 'الإنجازات' : 'Achievements'}</Link>
                 <Link to="/about">{lang === 'ar' ? 'عن الموقع' : 'About'}</Link>
@@ -3981,7 +3991,7 @@ function Shell() {
           </div>
 
           <div className="footer-bottom">
-            <span>{lang === 'ar' ? '© 2026 أرشيف راشد الغنوشي الفكري • الحامة — تونس' : '© 2026 Rached Ghannouchi Archive • El Hamma — Tunisia'}</span>
+            <span>{lang === 'ar' ? '© 2026 راشد الغنوشي • الحامة — تونس' : '© 2026 Rached Ghannouchi • El Hamma — Tunisia'}</span>
             <span>{lang === 'ar' ? 'جميع الحقوق محفوظة للتوثيق البحثي والمعرفي' : 'All rights reserved for research and archival documentation'}</span>
           </div>
         </div>

@@ -82,7 +82,7 @@ export function loadGalleryItems() {
       type: 'photo',
       number: num,
       filename,
-      url: `/api/v1/gallery/images/${encodeURIComponent(filename)}`,
+      url: getGalleryImageUrl(filename),
       remoteUrl: (cols[3] || '').trim(),
       pageUrl: sanitizeGalleryPageUrl(cols[4]),
       title: description || `صورة أرشيفية #${num}`,
@@ -107,6 +107,31 @@ export function getGalleryImagePath(filename) {
   if (!resolved.startsWith(IMAGES_DIR + path.sep)) return null;
   if (!fs.existsSync(resolved)) return null;
   return resolved;
+}
+
+export function getGalleryImageWebpPath(filename) {
+  const originalPath = getGalleryImagePath(filename);
+  if (!originalPath) return null;
+  const optimizedDir = path.join(IMAGES_DIR, 'optimized');
+  const resolved = path.resolve(optimizedDir, `${path.basename(originalPath)}.webp`);
+  if (!resolved.startsWith(optimizedDir + path.sep)) return null;
+  if (!fs.existsSync(resolved)) return null;
+  return resolved;
+}
+
+export function getGalleryImageVersion(filename) {
+  const originalPath = getGalleryImagePath(filename);
+  if (!originalPath) return null;
+  const webpPath = getGalleryImageWebpPath(filename);
+  const originalMtime = fs.statSync(originalPath).mtimeMs;
+  const webpMtime = webpPath ? fs.statSync(webpPath).mtimeMs : 0;
+  return Math.trunc(Math.max(originalMtime, webpMtime));
+}
+
+export function getGalleryImageUrl(filename) {
+  const version = getGalleryImageVersion(filename);
+  if (version === null) return '';
+  return `/api/v1/gallery/images/${encodeURIComponent(String(filename).trim())}?v=${version}`;
 }
 
 export function getFeaturedPhotos() {
