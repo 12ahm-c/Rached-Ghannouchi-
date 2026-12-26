@@ -78,6 +78,18 @@ export function createApp({
 
   app.disable('x-powered-by');
   app.use((req, res, next) => {
+    const startedAt = process.hrtime.bigint();
+    const writeHead = res.writeHead;
+    res.writeHead = function writeHeadWithTiming(...args) {
+      if (!res.hasHeader('Server-Timing')) {
+        const durationMs = Number(process.hrtime.bigint() - startedAt) / 1_000_000;
+        res.setHeader('Server-Timing', `api;dur=${durationMs.toFixed(1)}`);
+      }
+      return writeHead.apply(this, args);
+    };
+    next();
+  });
+  app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Referrer-Policy', 'no-referrer');
@@ -96,13 +108,21 @@ export function createApp({
       return callback(new Error('Origin not allowed'));
     },
     methods: ['GET', 'HEAD', 'OPTIONS'],
+    exposedHeaders: ['Server-Timing'],
   }));
+  app.use((req, res, next) => {
+    const requestOrigin = req.get('Origin');
+    if (requestOrigin && originSet.has(requestOrigin)) {
+      res.setHeader('Timing-Allow-Origin', requestOrigin);
+    }
+    next();
+  });
   app.use('/api/v1', createApiRateLimiter(rateLimitOptions));
   app.use(express.json({ limit: '20kb' }));
   app.use('/api/v1', healthRoutes);
   app.use('/api/v1', (req, res, next) => {
     if (req.method === 'GET' && !req.path.startsWith('/health')) {
-      res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=600');
+      res.setHeader('Cache-Control', 'public, max-age=60, must-revalidate');
     }
     next();
   });

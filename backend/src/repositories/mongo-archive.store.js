@@ -1,4 +1,5 @@
 import { ObjectId } from 'mongodb';
+import { performance } from 'node:perf_hooks';
 import { ArchiveDataUnavailableError } from '../services/archive-data.js';
 import { enrichArchiveRecord, mapTimelineEra } from '../services/record-enricher.js';
 import { getFeaturedPhotos, loadGalleryItems } from '../services/gallery-service.js';
@@ -197,7 +198,14 @@ const ERA_ORDER = [
 
 const DEFAULT_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes in-memory snapshot
 
-export function createMongoArchiveStore(database, availableCollections, { cacheTtlMs = DEFAULT_CACHE_TTL_MS } = {}) {
+export function createMongoArchiveStore(database, availableCollections, {
+  cacheTtlMs = DEFAULT_CACHE_TTL_MS,
+  staleWhileRevalidateMs = 60_000,
+  refreshRetryMs = 30_000,
+} = {}) {
+  if (![cacheTtlMs, staleWhileRevalidateMs, refreshRetryMs].every((value) => Number.isFinite(value) && value >= 0)) {
+    throw new TypeError('Snapshot cache durations must be non-negative finite numbers.');
+  }
   const present = new Set(availableCollections);
   const choose = (...names) => names.find((name) => present.has(name));
   const requireCollection = (...names) => {
@@ -208,14 +216,32 @@ export function createMongoArchiveStore(database, availableCollections, { cacheT
 
   async function allFrom(name) {
     if (!name || !present.has(name)) return [];
-    return database.collection(name).find({}).limit(10_000).toArray();
+    const startedAt = performance.now();
+    try {
+      const records = await database.collection(name).find({}).limit(10_000).toArray();
+      collectionReads[name] = {
+        durationMs: Number((performance.now() - startedAt).toFixed(1)),
+        records: records.length,
+      };
+      return records;
+    } catch (error) {
+      collectionReads[name] = { durationMs: Number((performance.now() - startedAt).toFixed(1)), failed: true };
+      throw error;
+    }
   }
 
   let snapshot = null;
   let snapshotCreatedAt = 0;
   let inFlightSnapshot = null;
+  let snapshotRetryAt = 0;
+  let lastSnapshotRefreshError = null;
+  let collectionReads = {};
+  let snapshotBuildPhase = 'idle';
 
   async function buildSnapshot() {
+    const buildStartedAt = performance.now();
+    snapshotBuildPhase = 'mongo_read';
+    collectionReads = {};
     const booksByCol = choose('books_by_ghannouchi', 'books');
     const booksAboutCol = choose('books_about_ghannouchi', 'books_about');
     const positionsCol = choose('topics_and_positions', 'articles');
@@ -249,6 +275,9 @@ export function createMongoArchiveStore(database, availableCollections, { cacheT
       allFrom('categories'),
       allFrom('tags'),
     ]);
+    const mongoReadMs = performance.now() - buildStartedAt;
+    snapshotBuildPhase = 'transform';
+    const transformStartedAt = performance.now();
 
     const booksByRawFiltered = booksByCol === 'books'
       ? booksByRaw.filter((d) => /الغنوشي/i.test(String(d.author || '')))
@@ -519,7 +548,7 @@ export function createMongoArchiveStore(database, availableCollections, { cacheT
       ...allMedia,
     ];
 
-    return {
+    const snapshotData = {
       booksAuthored,
       booksAbout,
       articles,
@@ -541,27 +570,68 @@ export function createMongoArchiveStore(database, availableCollections, { cacheT
       bookDetails,
       articleDetails,
     };
+    snapshotData.diagnostics = {
+      mongoReadMs: Number(mongoReadMs.toFixed(1)),
+      transformMs: Number((performance.now() - transformStartedAt).toFixed(1)),
+      buildMs: Number((performance.now() - buildStartedAt).toFixed(1)),
+      collectionReads: { ...collectionReads },
+    };
+    snapshotBuildPhase = 'complete';
+    return snapshotData;
+  }
+
+  function refreshSnapshot() {
+    if (inFlightSnapshot) return inFlightSnapshot;
+    const refreshStartedAt = performance.now();
+    inFlightSnapshot = buildSnapshot()
+      .then((built) => {
+        snapshot = built;
+        snapshotCreatedAt = Date.now();
+        snapshotRetryAt = 0;
+        lastSnapshotRefreshError = null;
+        console.info(JSON.stringify({
+          event: 'snapshot_refresh_succeeded',
+          ...built.diagnostics,
+        }));
+        return built;
+      })
+      .catch((error) => {
+        snapshotRetryAt = Date.now() + refreshRetryMs;
+        lastSnapshotRefreshError = error;
+        console.warn(JSON.stringify({
+          event: 'snapshot_refresh_failed',
+          phase: snapshotBuildPhase,
+          durationMs: Number((performance.now() - refreshStartedAt).toFixed(1)),
+          retryAfterMs: refreshRetryMs,
+          errorName: error?.name || 'Error',
+          collectionReads: { ...collectionReads },
+          retainedPreviousSnapshot: Boolean(snapshot),
+        }));
+        throw error;
+      })
+      .finally(() => {
+        inFlightSnapshot = null;
+      });
+    return inFlightSnapshot;
   }
 
   async function getSnapshot() {
     const now = Date.now();
-    if (snapshot && now - snapshotCreatedAt < cacheTtlMs) {
+    const snapshotAge = now - snapshotCreatedAt;
+    if (snapshot && snapshotAge < cacheTtlMs) {
       return snapshot;
     }
-    if (!inFlightSnapshot) {
-      inFlightSnapshot = buildSnapshot()
-        .then((built) => {
-          snapshot = built;
-          snapshotCreatedAt = Date.now();
-          inFlightSnapshot = null;
-          return built;
-        })
-        .catch((err) => {
-          inFlightSnapshot = null;
-          throw err;
-        });
+    const staleLimitMs = cacheTtlMs + staleWhileRevalidateMs;
+    // The existing snapshot is already the response currently served by the
+    // API cache. Keep it available only for the configured stale window while
+    // Mongo refreshes; after that, a failed refresh is returned as an error.
+    if (snapshot && snapshotAge < staleLimitMs) {
+      if (Date.now() >= snapshotRetryAt) void refreshSnapshot().catch(() => {});
+      return snapshot;
     }
-    return inFlightSnapshot;
+    if (inFlightSnapshot) return inFlightSnapshot;
+    if (Date.now() < snapshotRetryAt) throw lastSnapshotRefreshError;
+    return refreshSnapshot();
   }
 
   function containsText(value, query) {

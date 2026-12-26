@@ -200,6 +200,84 @@ test('media category filters match category fields alongside the media record ty
   assert.equal(result.items[0].videoId, 'UdTHl0goJOI');
 });
 
+test('expired snapshots serve cached data while a single refresh runs in the background', async () => {
+  const records = { video_archive: [{ _id: 'v-1', video_number: 1, title: 'Original' }] };
+  let slowReads = false;
+  let activeBuildReads = 0;
+  const database = {
+    collection(name) {
+      return {
+        find() {
+          return {
+            limit() { return this; },
+            async toArray() {
+              activeBuildReads += 1;
+              if (slowReads) await new Promise((resolve) => setTimeout(resolve, 40));
+              return records[name] || [];
+            },
+          };
+        },
+      };
+    },
+  };
+  const store = createMongoArchiveStore(database, ['video_archive'], { cacheTtlMs: 10 });
+  const initial = await store.list('media', { page: 1, limit: 20, filters: {} });
+  assert.equal(initial.items[0].title, 'Original');
+
+  records.video_archive = [{ _id: 'v-1', video_number: 1, title: 'Refreshed' }];
+  slowReads = true;
+  await new Promise((resolve) => setTimeout(resolve, 15));
+  const refreshStartedAfter = activeBuildReads;
+  const duringRefreshResults = await Promise.all(Array.from({ length: 8 }, () =>
+    store.list('media', { page: 1, limit: 20, filters: {} })));
+  assert.ok(duringRefreshResults.every((result) => result.items[0].title === 'Original'));
+  assert.equal(activeBuildReads, refreshStartedAfter + 1, 'concurrent requests share one refresh');
+
+  await new Promise((resolve) => setTimeout(resolve, 60));
+  const refreshed = await store.list('media', { page: 1, limit: 20, filters: {} });
+  assert.equal(refreshed.items[0].title, 'Refreshed');
+});
+
+test('failed refresh retains the last snapshot and backs off repeated refresh attempts', async () => {
+  const records = { video_archive: [{ _id: 'v-1', video_number: 1, title: 'Last good' }] };
+  let failReads = false;
+  let readCount = 0;
+  const database = {
+    collection(name) {
+      return {
+        find() {
+          return {
+            limit() { return this; },
+            async toArray() {
+              readCount += 1;
+              if (failReads) throw new Error('temporary Mongo failure');
+              return records[name] || [];
+            },
+          };
+        },
+      };
+    },
+  };
+  const store = createMongoArchiveStore(database, ['video_archive'], {
+    cacheTtlMs: 10,
+    staleWhileRevalidateMs: 1_000,
+    refreshRetryMs: 1_000,
+  });
+  await store.list('media', { page: 1, limit: 20, filters: {} });
+  failReads = true;
+  await new Promise((resolve) => setTimeout(resolve, 15));
+
+  const duringFailure = await Promise.all(Array.from({ length: 4 }, () =>
+    store.list('media', { page: 1, limit: 20, filters: {} })));
+  assert.ok(duringFailure.every((result) => result.items[0].title === 'Last good'));
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(readCount, 2, 'one failed refresh runs for the concurrent group');
+
+  const duringBackoff = await store.list('media', { page: 1, limit: 20, filters: {} });
+  assert.equal(duringBackoff.items[0].title, 'Last good');
+  assert.equal(readCount, 2, 'the retry backoff prevents another Mongo read');
+});
+
 test('missing data sources remain unavailable', async () => {
   const store = createMongoArchiveStore(memoryDatabase({}), []);
   await assert.rejects(store.list('positions', { page: 1, limit: 20 }), ArchiveDataUnavailableError);

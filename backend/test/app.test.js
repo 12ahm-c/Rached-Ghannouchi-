@@ -24,11 +24,14 @@ test('health route returns the shared success envelope and allows the configured
     });
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('access-control-allow-origin'), 'http://localhost:5173');
+    assert.match(response.headers.get('access-control-expose-headers') || '', /Server-Timing/i);
+    assert.equal(response.headers.get('timing-allow-origin'), 'http://localhost:5173');
     assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
     assert.equal(response.headers.get('x-frame-options'), 'DENY');
     assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
     assert.equal(response.headers.get('content-security-policy'), "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
     assert.equal(response.headers.get('permissions-policy'), 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+    assert.match(response.headers.get('server-timing') || '', /^api;dur=\d+\.\d+$/);
     assert.equal(response.headers.get('strict-transport-security'), null);
     assert.deepEqual(await response.json(), {
       success: true,
@@ -183,6 +186,8 @@ test('paginated content route passes only validated filters to the store', async
   await withServer(app, async (baseUrl) => {
     const response = await fetch(`${baseUrl}/api/v1/media?page=2&limit=1&type=lecture&year=1998`);
     assert.equal(response.status, 200);
+    assert.equal(response.headers.get('cache-control'), 'public, max-age=60, must-revalidate');
+    assert.match(response.headers.get('server-timing') || '', /^api;dur=\d+\.\d+$/);
     assert.deepEqual(await response.json(), {
       success: true,
       data: [{ id: 'test-only-1', titleAr: 'Test fixture only' }],
