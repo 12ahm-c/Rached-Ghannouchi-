@@ -1,5 +1,5 @@
-const CACHE_NAME = 'rached-archive-pwa-v1';
-const APP_SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
+const CACHE_NAME = 'rached-archive-pwa-v2';
+const APP_SHELL = ['/', '/manifest.webmanifest', '/favicon.ico', '/icons/icon-32.png', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));

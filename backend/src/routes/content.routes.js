@@ -1,8 +1,13 @@
 import { Router } from 'express';
 import { createContentController } from '../controllers/content.controller.js';
-import { getGalleryImagePath, loadGalleryItems } from '../services/gallery-service.js';
-import { getBookCoverPath } from '../services/book-cover-service.js';
+import { getGalleryImagePath, getGalleryImageVersion, getGalleryImageWebpPath, loadGalleryItems } from '../services/gallery-service.js';
+import { getBookCoverPath, getBookCoverVersion, getBookCoverWebpPath } from '../services/book-cover-service.js';
 import { sendFailure, sendSuccess } from '../lib/response.js';
+
+function acceptsWebp(req) {
+  const accept = req.get('Accept') || '';
+  return /(?:^|,)\s*image\/webp\b/i.test(accept) && Boolean(req.accepts('image/webp'));
+}
 
 export function createContentRoutes({ store = null } = {}) {
   const router = Router();
@@ -17,11 +22,16 @@ export function createContentRoutes({ store = null } = {}) {
   router.get('/articles', (req, res, next) => Promise.resolve(content.list('articles', ['year', 'q'])(req, res)).catch(next));
   router.get('/articles/:id', (req, res, next) => Promise.resolve(content.getArticle(req, res)).catch(next));
   router.get('/books/covers/:bookNumber', (req, res) => {
-    const coverPath = getBookCoverPath(req.params.bookNumber);
-    if (!coverPath) {
+    const originalPath = getBookCoverPath(req.params.bookNumber);
+    if (!originalPath) {
       return sendFailure(res, { code: 'NOT_FOUND', message: 'Book cover not found.' }, 404);
     }
-    res.setHeader('Cache-Control', 'public, max-age=86400');
+    const optimizedPath = getBookCoverWebpPath(req.params.bookNumber);
+    const webpPath = acceptsWebp(req) ? optimizedPath : null;
+    const coverPath = webpPath || originalPath;
+    const versioned = String(req.query.v || '') === String(getBookCoverVersion(req.params.bookNumber));
+    if (optimizedPath) res.vary('Accept');
+    res.setHeader('Cache-Control', versioned ? 'public, max-age=31536000, immutable' : 'public, max-age=86400');
     res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
     return res.sendFile(coverPath);
   });
@@ -47,11 +57,16 @@ export function createContentRoutes({ store = null } = {}) {
   });
 
   router.get('/gallery/images/:filename', (req, res) => {
-    const imagePath = getGalleryImagePath(req.params.filename);
-    if (!imagePath) {
+    const originalPath = getGalleryImagePath(req.params.filename);
+    if (!originalPath) {
       return sendFailure(res, { code: 'NOT_FOUND', message: 'Image not found.' }, 404);
     }
-    res.setHeader('Cache-Control', 'public, max-age=86400');
+    const optimizedPath = getGalleryImageWebpPath(req.params.filename);
+    const webpPath = acceptsWebp(req) ? optimizedPath : null;
+    const imagePath = webpPath || originalPath;
+    const versioned = String(req.query.v || '') === String(getGalleryImageVersion(req.params.filename));
+    if (optimizedPath) res.vary('Accept');
+    res.setHeader('Cache-Control', versioned ? 'public, max-age=31536000, immutable' : 'public, max-age=86400');
     res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
     return res.sendFile(imagePath);
   });
